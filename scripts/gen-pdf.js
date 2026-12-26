@@ -32,7 +32,17 @@ const doc = new PDFDocument({ size: 'A4', margins: { top: 46, bottom: 46, left: 
 doc.pipe(fs.createWriteStream(OUT));
 
 const W = doc.page.width - 92;
-let y = 46;
+const sharp = require('sharp');
+const source = fs.readFileSync('icons.js', 'utf8');
+const icons = JSON.parse(source.match(/const SYM3D=(.*);\n/)[1]);
+const defs = JSON.parse(source.match(/const SYM_DEFS=(.*);\n/)[1]);
+async function illustrate(name) {
+  const body = icons[name.replace(/ /g, '')];
+  const raster = body.match(/base64,([^\"]+)/);
+  const input = raster ? Buffer.from(raster[1], 'base64') : Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="160" height="160" viewBox="0 0 64 64">${defs}${body.replaceAll('href=', 'xlink:href=')}</svg>`);
+  return sharp(input).png().toBuffer();
+}
+async function build() {
 
 // Cover heading on page 1
 doc.font('Helvetica-Bold').fontSize(26).fillColor('#1d1a4b').text('Alchemy+', { width: W });
@@ -62,17 +72,17 @@ for (const name of names) {
   if (!STARTERS.has(name) && !used.has(name)) tags.push('final');
   const tagTxt = tags.length ? `  (${tags.join(', ')})` : '';
   const combos = map.get(name) || [];
-  let title = name + tagTxt;
-
-  doc.font('Helvetica-Bold').fontSize(10.5).fillColor('#1b1c28');
-  doc.text(title, 50, doc.y, { width: W - 4, continued: false });
-  if (STARTERS.has(name)) {
-    doc.font('Helvetica').fontSize(9.2).fillColor('#5f6377').text('Available from the start', 64, doc.y, { width: W - 18 });
-  } else {
-    const txt = combos.map(p => p.join(' + ')).join('   •   ');
-    doc.font('Helvetica').fontSize(9.2).fillColor('#50546a').text(txt, 64, doc.y, { width: W - 18 });
-  }
-  doc.moveDown(0.28);
+  const txt = STARTERS.has(name) ? 'Available from the start' : combos.map(p => p.join(' + ')).join('   •   ');
+  const width = W - 50;
+  const height = Math.max(44, 27 + doc.font('Helvetica').fontSize(10).heightOfString(txt, {width}));
+  if (doc.y + height > doc.page.height - 46) doc.addPage();
+  const top = doc.y;
+  doc.image(await illustrate(name), 47, top + (height - 34)/2, {width:34});
+  doc.font('Helvetica-Bold').fontSize(11).fillColor('#1d1a4b').text(name + tagTxt, 94, top + 6, {width});
+  doc.font('Helvetica').fontSize(10).fillColor('#50546a').text(txt, 94, top + 21, {width});
+  doc.x = 46;
+  doc.y = top + height;
+  doc.moveTo(46,doc.y).lineTo(46 + W,doc.y).lineWidth(.45).strokeColor('#e6e8ef').stroke();
 }
 
 // Footer page numbers
@@ -86,3 +96,7 @@ for (let i = range.start; i < range.start + range.count; i++) {
 }
 doc.end();
 console.log('Wrote', OUT, names.length, 'elements,', recipeCount, 'combinations');
+
+
+}
+build().catch(error => { console.error(error); process.exit(1); });
