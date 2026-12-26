@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T19:31:30.686Z",
+  "generatedAt": "2026-12-26T19:38:43.088Z",
   "gameCount": 591,
   "wikiCount": 593,
   "unmatchedGame": [],
@@ -16,49 +16,49 @@
     }
   ],
   "failed": [],
-  "totalBytes": 6535880,
+  "totalBytes": 3437412,
   "biggest": [
     {
       "key": "Web",
-      "len": 92479
+      "len": 40494
     },
     {
       "key": "RollerCoaster",
-      "len": 78177
+      "len": 31164
     },
     {
       "key": "Granite",
-      "len": 67327
-    },
-    {
-      "key": "Confetti",
-      "len": 50450
-    },
-    {
-      "key": "CarbonDioxide",
-      "len": 50276
+      "len": 30345
     },
     {
       "key": "Ivy",
-      "len": 47078
+      "len": 28196
     },
     {
-      "key": "Oxygen",
-      "len": 45290
+      "key": "SheetMusic",
+      "len": 27093
     },
     {
-      "key": "WrappingPaper",
-      "len": 44416
+      "key": "Jam",
+      "len": 26580
+    },
+    {
+      "key": "CarbonDioxide",
+      "len": 24872
+    },
+    {
+      "key": "Confetti",
+      "len": 24143
     }
   ],
-  "leanUsed": 152,
-  "iconsFileBytes": 6746144,
+  "leanUsed": 141,
+  "iconsFileBytes": 3540184,
   "iconsCount": 593,
   "iconKeysSample": [
-    "Air",
     "Earth",
-    "AstronautIceCream",
-    "Water",
-    "Doge"
+    "Air",
+    "Nessie",
+    "KeyboardCat",
+    "NinjaTurtle"
   ]
 }
