@@ -39,7 +39,10 @@ function parseImages(html) {
     let src = ds && ds.includes('/little-alchemy/images/') ? ds : ss;
     if (!src || !src.includes('/little-alchemy/images/')) continue;
     if (src.startsWith('//')) src = 'https:' + src;
-    src = src.replace(/\/revision\/latest.*$/, '/revision/latest');
+    let su;
+    try { su = new URL(src); } catch (_) { continue; }
+    su.pathname = su.pathname.replace(/\/revision\/latest(\/scale-to-width-down\/\d+)?$/, '/revision/latest');
+    src = su.toString();
     let alt = decode((tag.match(/\balt="([^"]*)"/) || [])[1] || '').trim();
     if (!alt) {
       const b = decodeURIComponent(src.split('/').pop().split('?')[0]);
@@ -62,7 +65,11 @@ async function grab(url, tries = 3) {
       try {
         const r = await fetch(u, { headers: H });
         if (!r.ok) throw new Error('http ' + r.status + ' ' + u.slice(0, 60));
-        return Buffer.from(await r.arrayBuffer());
+        const ct = r.headers.get('content-type') || '';
+        if (!ct.startsWith('image/')) throw new Error('not image: ' + ct + ' ' + u.slice(0, 60));
+        const buf = Buffer.from(await r.arrayBuffer());
+        if (buf.length < 300) throw new Error('too small ' + buf.length);
+        return { buf, ct, len: buf.length };
       } catch (e) { last = e; await new Promise(r => setTimeout(r, 500 * (i + 1))); }
     }
   }
@@ -101,14 +108,18 @@ async function traceRaw(rgba, W, H) {
 }
 
 async function makeIcon(buf) {
+  const meta = await sharp(buf).metadata();
   const { data, info } = await sharp(buf).resize(64, 64, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height;
-  let trans = 0;
-  for (let i = 0; i < W * H; i++) if (data[i * 4 + 3] < 110) trans++;
+  let trans = 0; const samples = [];
+  for (let i = 0; i < W * H; i++) {
+    if (data[i * 4 + 3] < 110) trans++;
+    else if (samples.length < 6) samples.push([data[i * 4], data[i * 4 + 1], data[i * 4 + 2], data[i * 4 + 3]]);
+  }
   const { flat, mask } = await traceRaw(data, W, H);
   const imgd = { width: W, height: H, data: flat };
   const maskd = { width: W, height: H, data: mask };
-  const dbg = { W, H, trans, tries: [] };
+  const dbg = { W, H, trans, samples, bufLen: buf.length, meta: { fmt: meta.format, w: meta.width, h: meta.height, ch: meta.channels, hasAlpha: meta.hasAlpha }, tries: [] };
   let best = null;
   for (const [name, opts] of [['base', BASE], ['lean', LEAN]]) {
     let svg;
@@ -179,8 +190,8 @@ document.body.append(svg)})();`;
     while (cursor < entries.length) {
       const [k, info] = entries[cursor++];
       try {
-        const buf = await grab(info.url);
-        const r = await makeIcon(buf);
+        const g = await grab(info.url);
+        const r = await makeIcon(g.buf);
         if (r.lean) report.leanUsed++;
         const svg = r.svg.replace(/CLIPID/g, 'c' + (++idx));
         out[k] = svg;
