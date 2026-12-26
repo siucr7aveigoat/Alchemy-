@@ -76,7 +76,7 @@ async function grab(url, tries = 3) {
   throw last;
 }
 
-const BASE = { ltres: 1, qtres: 1, pathomit: 6, rightangleenhance: false, colorsampling: 2, numberofcolors: 10, mincolorratio: 0, colorquantcycles: 2, blurradius: 0, strokewidth: 0, linefilter: false, scale: 1, roundcoords: 1, viewbox: true, desc: false };
+const BASE = { ltres: 1, qtres: 1, pathomit: 6, rightangleenhance: false, colorsampling: 0, numberofcolors: 10, mincolorratio: 0, colorquantcycles: 2, blurradius: 0, strokewidth: 0, linefilter: false, scale: 1, roundcoords: 1, viewbox: true, desc: false };
 const LEAN = { ...BASE, numberofcolors: 7, ltres: 1.6, qtres: 1.6, pathomit: 14, roundcoords: 0 };
 
 function pathsFromSvg(svg) {
@@ -96,7 +96,7 @@ async function traceRaw(rgba, W, H) {
   const flat = new Uint8ClampedArray(W * H * 4), mask = new Uint8ClampedArray(W * H * 4);
   for (let i = 0; i < W * H; i++) {
     const a = rgba[i * 4 + 3];
-    if (a < 110) {
+    if (a < 32) {
       flat[i * 4] = 254; flat[i * 4 + 1] = 0; flat[i * 4 + 2] = 254; flat[i * 4 + 3] = 255;
       mask[i * 4] = 255; mask[i * 4 + 1] = 255; mask[i * 4 + 2] = 255; mask[i * 4 + 3] = 255;
     } else {
@@ -113,7 +113,7 @@ async function makeIcon(buf) {
   const W = info.width, H = info.height;
   let trans = 0; const samples = [];
   for (let i = 0; i < W * H; i++) {
-    if (data[i * 4 + 3] < 110) trans++;
+    if (data[i * 4 + 3] < 32) trans++;
     else if (samples.length < 6) samples.push([data[i * 4], data[i * 4 + 1], data[i * 4 + 2], data[i * 4 + 3]]);
   }
   const { flat, mask } = await traceRaw(data, W, H);
