@@ -1,82 +1,11 @@
 {
-  "generatedAt": "2026-12-26T19:56:04.079Z",
+  "generatedAt": "2026-12-26T20:15:41.175Z",
   "gameCount": 591,
   "wikiCount": 593,
   "unmatchedGame": [],
-  "wikiOnly": [
-    {
-      "name": "Little alchemy (element) 2",
-      "norm": "littlealchemyelement2",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/4/4a/Little_alchemy_%28element%29_2.svg/revision/latest?cb=20210901125749"
-    },
-    {
-      "name": "MoM icon",
-      "norm": "momicon",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/5/54/MoM_icon.png/revision/latest?cb=20211120184133"
-    }
-  ],
   "failed": [],
-  "totalBytes": 2724456,
-  "biggest": [
-    {
-      "key": "Granite",
-      "len": 28958
-    },
-    {
-      "key": "SheetMusic",
-      "len": 26903
-    },
-    {
-      "key": "Jam",
-      "len": 25702
-    },
-    {
-      "key": "RollerCoaster",
-      "len": 23805
-    },
-    {
-      "key": "WrappingPaper",
-      "len": 21017
-    },
-    {
-      "key": "Blizzard",
-      "len": 17128
-    },
-    {
-      "key": "Confetti",
-      "len": 16986
-    },
-    {
-      "key": "Rust",
-      "len": 16151
-    }
-  ],
-  "leanUsed": 103,
-  "debugAir": {
-    "border": 384,
-    "bwhite": 0,
-    "trans": 8210,
-    "opaque": 1006
-  },
-  "debugWater": {
-    "border": 384,
-    "bwhite": 0,
-    "trans": 6416,
-    "opaque": 2800
-  },
-  "debugCake": {
-    "border": 384,
-    "bwhite": 0,
-    "trans": 3499,
-    "opaque": 5717
-  },
-  "iconsFileBytes": 2829562,
-  "iconsCount": 593,
-  "iconKeysSample": [
-    "Air",
-    "Fire",
-    "AstronautIceCream",
-    "Earth",
-    "Doge"
-  ]
+  "totalBytes": 4426780,
+  "removedBg": [],
+  "iconsFileBytes": 4447265,
+  "iconsCount": 591
 }
