@@ -133,7 +133,7 @@ async function makeIcon(buf) {
     let sil = [];
     try {
       const msvg = ImageTracer.imagedataToSVG(maskd, SIL);
-      sil = pathsFromSvg(msvg).filter(p => !isSentinel(p)).map(p => p.d);
+      sil = pathsFromSvg(msvg).filter(p => p.r < 80 && p.g < 80 && p.b < 80).map(p => p.d);
     } catch (e) { }
     if (!sil.length) sil = found.map(p => p.d);
     let facets = '';
