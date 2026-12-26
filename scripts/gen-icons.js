@@ -105,7 +105,7 @@ async function makeIcon(buf) {
   const W = info.width, H = info.height;
   let trans = 0;
   for (let i = 0; i < W * H; i++) if (data[i * 4 + 3] < 110) trans++;
-  const { flat, mask } = traceRaw(data, W, H);
+  const { flat, mask } = await traceRaw(data, W, H);
   const imgd = { width: W, height: H, data: flat };
   const maskd = { width: W, height: H, data: mask };
   const dbg = { W, H, trans, tries: [] };
