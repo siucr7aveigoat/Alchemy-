@@ -133,14 +133,17 @@ function sculpt(data, W, H) {
     if (x > 0 && y < H - 1) v = Math.min(v, d[i + W - 1] + D);
     d[i] = v;
   }
-  const R = N * 0.15, h = new Float32Array(M);
+  const R = N * 0.16, h = new Float32Array(M);
   for (let i = 0; i < M; i++) {
     const t = Math.min(1, d[i] / R);
     h[i] = Math.sqrt(Math.max(0, 1 - (1 - t) * (1 - t)));
   }
-  const Lx = -0.46, Ly = -0.56, Lz = 0.69; // light from top-left
-  const Hx = -0.32, Hy = -0.39, Hz = 0.86; // halfway vector for specular
-  const S = 1.15, out = Buffer.from(data);
+  let minX = W, maxX = 0, minY = H, maxY = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (a[y * W + x]) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+  const bw = Math.max(1, maxX - minX), bh = Math.max(1, maxY - minY);
+  const Lx = -0.48, Ly = -0.58, Lz = 0.66; // light from top-left
+  const Hx = -0.33, Hy = -0.40, Hz = 0.85; // halfway vector for specular
+  const S = 1.3, out = Buffer.from(data);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x; if (!a[i]) continue;
     const xl = x > 0 ? i - 1 : i, xr = x < W - 1 ? i + 1 : i, yu = y > 0 ? i - W : i, yd = y < H - 1 ? i + W : i;
@@ -148,16 +151,24 @@ function sculpt(data, W, H) {
     const il = 1 / Math.sqrt(gx * gx + gy * gy + 1);
     const nx = -gx * il, ny = -gy * il, nz = il;
     const diff = Math.max(0, nx * Lx + ny * Ly + nz * Lz);
-    const spec = Math.pow(Math.max(0, nx * Hx + ny * Hy + nz * Hz), 26);
-    const edge = Math.min(1, d[i] / (N * 0.06));
-    const f = 0.52 + diff * 0.62;
+    const spec = Math.pow(Math.max(0, nx * Hx + ny * Hy + nz * Hz), 22);
+    const edge = Math.min(1, d[i] / (N * 0.055));
+    const u = (x - minX) / bw, v = (y - minY) / bh;
+    const tone = 1 + 0.17 * Math.max(-1, Math.min(1, (0.52 - u) * 0.95 + (0.58 - v) * 0.85));
+    const f = (0.6 + diff * 0.66) * tone * (0.8 + 0.2 * edge);
     let r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
     const gray = 0.299 * r + 0.587 * g + 0.114 * b;
-    r = (gray + (r - gray) * 1.32) * f; g = (gray + (g - gray) * 1.32) * f; b = (gray + (b - gray) * 1.32) * f;
-    const sp = spec * 165, amb = 0.72 + 0.28 * edge;
-    out[i * 4] = Math.max(0, Math.min(255, r * amb + sp));
-    out[i * 4 + 1] = Math.max(0, Math.min(255, g * amb + sp));
-    out[i * 4 + 2] = Math.max(0, Math.min(255, b * amb + sp));
+    r = (gray + (r - gray) * 1.42) * f; g = (gray + (g - gray) * 1.42) * f; b = (gray + (b - gray) * 1.42) * f;
+    // glossy top-left sheen and a soft bottom bounce, like the emoji set
+    const q1 = (u - 0.34) / 0.28, q2 = (v - 0.27) / 0.18;
+    const gl = Math.pow(Math.exp(-0.5 * (q1 * q1 + q2 * q2)), 1.3) * 105;
+    const q3 = (u - 0.31) / 0.10, q4 = (v - 0.22) / 0.08;
+    const gl2 = Math.exp(-0.5 * (q3 * q3 + q4 * q4)) * 80;
+    const bounce = Math.pow(Math.max(0, (v - 0.84) / 0.16), 2) * 22;
+    const sp = spec * 90 + gl + gl2 + bounce;
+    out[i * 4] = Math.max(0, Math.min(255, r + sp));
+    out[i * 4 + 1] = Math.max(0, Math.min(255, g + sp * 0.98));
+    out[i * 4 + 2] = Math.max(0, Math.min(255, b + sp * 0.94));
   }
   return out;
 }
