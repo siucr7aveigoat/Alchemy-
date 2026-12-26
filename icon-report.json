@@ -1,0 +1,200 @@
+{
+  "generatedAt": "2026-12-26T18:55:44.066Z",
+  "gameCount": 588,
+  "wikiCount": 593,
+  "unmatchedGame": [],
+  "wikiOnly": [
+    {
+      "name": "Little alchemy (element) 2",
+      "norm": "littlealchemyelement2",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/4/4a/Little_alchemy_%28element%29_2.svg/revision/latest"
+    },
+    {
+      "name": "MoM icon",
+      "norm": "momicon",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/5/54/MoM_icon.png/revision/latest"
+    },
+    {
+      "name": "Philosophy",
+      "norm": "philosophy",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/f/fa/Philosophy.png/revision/latest"
+    },
+    {
+      "name": "Universe",
+      "norm": "universe",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/5/54/Universe.png/revision/latest"
+    },
+    {
+      "name": "Email",
+      "norm": "email",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/5/5c/Email.png/revision/latest"
+    }
+  ],
+  "failed": [
+    {
+      "key": "Air",
+      "name": "Air",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/5/5f/Air.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "Alligator",
+      "name": "Alligator",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/a/a4/Alligator.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "Aquarium",
+      "name": "Aquarium",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/e/e1/Aquarium.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "Bacon",
+      "name": "Bacon",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/f/f6/Bacon.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "Bridge",
+      "name": "Bridge",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/8/80/Bridge.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "Broom",
+      "name": "Broom",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/2/26/Broom.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "CandyCane",
+      "name": "Candy Cane",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/7/7a/Candy_cane.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "Cigarette",
+      "name": "Cigarette",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/1/1f/Cigarette.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "DoubleRainbow!",
+      "name": "Double Rainbow!",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/0/01/Double_rainbow%21.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "DryIce",
+      "name": "Dry Ice",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/7/74/Dry_ice.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "Fireworks",
+      "name": "Fireworks",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/6/62/Fireworks.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "Ghost",
+      "name": "Ghost",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/a/ab/Ghost.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "Glasses",
+      "name": "Glasses",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/b/b4/Glasses.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "Grass",
+      "name": "Grass",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/c/c5/Grass.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "Hail",
+      "name": "Hail",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/2/23/Hail.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "Helicopter",
+      "name": "Helicopter",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/f/fd/Helicopter.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "Light",
+      "name": "Light",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/a/a6/Light.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "Rainbow",
+      "name": "Rainbow",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/1/1e/Rainbow.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "Web",
+      "name": "Web",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/f/f8/Web.png/revision/latest",
+      "err": "no paths"
+    },
+    {
+      "key": "Wind",
+      "name": "Wind",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/b/bf/Wind.png/revision/latest",
+      "err": "no paths"
+    }
+  ],
+  "totalBytes": 3123002,
+  "biggest": [
+    {
+      "key": "Rust",
+      "len": 45908
+    },
+    {
+      "key": "Granite",
+      "len": 38853
+    },
+    {
+      "key": "Recipe",
+      "len": 35452
+    },
+    {
+      "key": "Cashmere",
+      "len": 30393
+    },
+    {
+      "key": "HayBale",
+      "len": 30320
+    },
+    {
+      "key": "SteelWool",
+      "len": 26693
+    },
+    {
+      "key": "WrappingPaper",
+      "len": 26096
+    },
+    {
+      "key": "Jam",
+      "len": 25448
+    }
+  ],
+  "leanUsed": 45,
+  "iconsFileBytes": 3251058,
+  "iconsCount": 573,
+  "iconKeysSample": [
+    "Water",
+    "Earth",
+    "Fire",
+    "KeyboardCat",
+    "Nessie"
+  ]
+}
