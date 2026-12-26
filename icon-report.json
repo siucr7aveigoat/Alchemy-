@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T19:53:13.490Z",
+  "generatedAt": "2026-12-26T19:56:04.079Z",
   "gameCount": 591,
   "wikiCount": 593,
   "unmatchedGame": [],
@@ -52,13 +52,31 @@
     }
   ],
   "leanUsed": 103,
+  "debugAir": {
+    "border": 384,
+    "bwhite": 0,
+    "trans": 8210,
+    "opaque": 1006
+  },
+  "debugWater": {
+    "border": 384,
+    "bwhite": 0,
+    "trans": 6416,
+    "opaque": 2800
+  },
+  "debugCake": {
+    "border": 384,
+    "bwhite": 0,
+    "trans": 3499,
+    "opaque": 5717
+  },
   "iconsFileBytes": 2829562,
   "iconsCount": 593,
   "iconKeysSample": [
     "Air",
+    "Fire",
+    "AstronautIceCream",
     "Earth",
-    "KeyboardCat",
-    "Nessie",
-    "Water"
+    "Doge"
   ]
 }
