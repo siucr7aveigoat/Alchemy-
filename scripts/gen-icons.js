@@ -173,6 +173,7 @@ async function makeIcon(buf) {
   }
   if (!best) throw new Error('no paths ' + JSON.stringify(dbg));
   best.bgRemoved = bgRemoved;
+  best.debug = { border, bwhite, trans, opaque: W * H - trans };
   return best;
 }
 
@@ -222,6 +223,7 @@ document.body.append(svg)})();`;
         const r = await makeIcon(g.buf);
         if (r.lean) report.leanUsed++;
         if (r.bgRemoved) { report.bgRemovedKeys = report.bgRemovedKeys || []; report.bgRemovedKeys.push(k); }
+        if (k === 'Cake' || k === 'Air' || k === 'Water') { report['debug' + k] = r.debug; }
         const svg = r.svg.replace(/CLIPID/g, 'c' + (++idx));
         out[k] = svg;
         report.totalBytes += svg.length;
