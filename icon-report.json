@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T19:02:52.945Z",
+  "generatedAt": "2026-12-26T19:31:30.686Z",
   "gameCount": 591,
   "wikiCount": 593,
   "unmatchedGame": [],
@@ -16,49 +16,49 @@
     }
   ],
   "failed": [],
-  "totalBytes": 1490400,
+  "totalBytes": 6535880,
   "biggest": [
     {
-      "key": "GingerbreadHouse",
-      "len": 13992
+      "key": "Web",
+      "len": 92479
     },
     {
-      "key": "Cashmere",
-      "len": 12810
+      "key": "RollerCoaster",
+      "len": 78177
     },
     {
-      "key": "Blueprint",
-      "len": 12567
-    },
-    {
-      "key": "Rust",
-      "len": 12423
+      "key": "Granite",
+      "len": 67327
     },
     {
       "key": "Confetti",
-      "len": 12278
+      "len": 50450
     },
     {
-      "key": "Sprinkles",
-      "len": 12133
+      "key": "CarbonDioxide",
+      "len": 50276
     },
     {
-      "key": "Internet",
-      "len": 10695
+      "key": "Ivy",
+      "len": 47078
     },
     {
-      "key": "Herb",
-      "len": 10658
+      "key": "Oxygen",
+      "len": 45290
+    },
+    {
+      "key": "WrappingPaper",
+      "len": 44416
     }
   ],
-  "leanUsed": 6,
-  "iconsFileBytes": 1550397,
+  "leanUsed": 152,
+  "iconsFileBytes": 6746144,
   "iconsCount": 593,
   "iconKeysSample": [
     "Air",
     "Earth",
-    "KeyboardCat",
-    "Fire",
-    "Water"
+    "AstronautIceCream",
+    "Water",
+    "Doge"
   ]
 }
