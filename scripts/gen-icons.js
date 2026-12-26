@@ -76,9 +76,10 @@ async function grab(url, tries = 3) {
   throw last;
 }
 
-const BASE = { ltres: 1.05, qtres: 1.05, pathomit: 4, rightangleenhance: false, colorsampling: 0, numberofcolors: 7, mincolorratio: 0, colorquantcycles: 3, blurradius: 0, strokewidth: 0, linefilter: false, scale: 1, roundcoords: 1, viewbox: false, desc: false };
-const LEAN = { ...BASE, numberofcolors: 5, ltres: 1.5, qtres: 1.5, pathomit: 8 };
-const SIL = { ltres: 1.05, qtres: 1.05, pathomit: 3, rightangleenhance: false, colorsampling: 0, numberofcolors: 2, mincolorratio: 0, colorquantcycles: 1, blurradius: 1, strokewidth: 0, linefilter: false, scale: 1, roundcoords: 1, viewbox: false, desc: false };
+const RES = 96, SCALE = 64 / RES;
+const BASE = { ltres: 1.0, qtres: 1.0, pathomit: 3, rightangleenhance: false, colorsampling: 0, numberofcolors: 6, mincolorratio: 0, colorquantcycles: 2, blurradius: 0, strokewidth: 0, linefilter: false, scale: 1, roundcoords: 1, viewbox: false, desc: false };
+const LEAN = { ...BASE, numberofcolors: 4, ltres: 1.5, qtres: 1.5, pathomit: 7 };
+const SIL = { ltres: 0.9, qtres: 0.9, pathomit: 2, rightangleenhance: false, colorsampling: 0, numberofcolors: 2, mincolorratio: 0, colorquantcycles: 1, blurradius: 1, strokewidth: 0, linefilter: false, scale: 1, roundcoords: 1, viewbox: false, desc: false };
 
 function pathsFromSvg(svg) {
   const out = [];
@@ -97,7 +98,7 @@ const isSentinel = p => p.r > 185 && p.g < 120 && p.b > 185;
 
 async function makeIcon(buf) {
   const meta = await sharp(buf).metadata();
-  const { data, info } = await sharp(buf).resize(128, 128, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(buf).resize(RES, RES, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height;
   const flat = new Uint8ClampedArray(W * H * 4), mask = new Uint8ClampedArray(W * H * 4);
   let trans = 0, minL = 255, maxL = 0;
@@ -139,14 +140,13 @@ async function makeIcon(buf) {
     for (const p of found) {
       const L = 0.299 * p.r + 0.587 * p.g + 0.114 * p.b;
       const t = (L - mid) / half;
-      if (t > 0.08) facets += `<path fill="#ffffff" fill-opacity="${Math.min(.46, t * .46).toFixed(2)}" d="${p.d}"/>`;
-      else if (t < -0.08) facets += `<path fill="#0d2244" fill-opacity="${Math.min(.4, -t * .4).toFixed(2)}" d="${p.d}"/>`;
+      if (t > 0.09) facets += `<path fill="#ffffff" fill-opacity="${Math.min(.42, t * .42).toFixed(2)}" d="${p.d}"/>`;
+      else if (t < -0.09) facets += `<path fill="#0d2244" fill-opacity="${Math.min(.38, -t * .38).toFixed(2)}" d="${p.d}"/>`;
     }
-    const clip = sil.map(d => `<path d="${d}"/>`).join('');
-    const rims = (grad, w) => sil.map(d => `<path d="${d}" stroke="url(#${grad})" stroke-width="${w}"/>`).join('');
-    const built = `<defs><clipPath id="CLIPID">${clip}</clipPath></defs><g transform="scale(.5)"><g clip-path="url(#CLIPID)"><rect width="128" height="128" fill="url(#igb)"/><rect width="128" height="128" fill="url(#igd)"/><rect width="128" height="128" fill="url(#igs)"/>${facets}<g fill="none" stroke-linecap="round" stroke-linejoin="round">${rims('igr', 5)}${rims('igr2', 4.5)}</g></g></g>`;
+    const silD = sil.join(' ');
+    const built = `<g transform="scale(${SCALE.toFixed(5)})"><path d="${silD}" fill="url(#igb)"/>${facets}<path d="${silD}" fill="none" stroke="url(#igr)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     if (!best || built.length < best.svg.length) best = { svg: built, lean: name === 'lean' };
-    if (best.svg.length <= 16000) break;
+    if (best.svg.length <= 9000) break;
   }
   if (!best) throw new Error('no paths ' + JSON.stringify(dbg));
   return best;
@@ -155,7 +155,7 @@ async function makeIcon(buf) {
 const BUILDER = `
 (()=>{const ns='http://www.w3.org/2000/svg';for(const s of [...document.querySelectorAll('symbol')]){if(s.id in SYM3D)s.remove()}
 const svg=document.createElementNS(ns,'svg');svg.setAttribute('style','position:absolute;width:0;height:0');svg.setAttribute('aria-hidden','true');
-svg.innerHTML='<defs><radialGradient id="igb" gradientUnits="userSpaceOnUse" cx="44" cy="26" r="118"><stop offset="0" stop-color="#ffffff" stop-opacity=".97"/><stop offset=".32" stop-color="#e8f4ff" stop-opacity=".92"/><stop offset=".64" stop-color="#b7d3f1" stop-opacity=".86"/><stop offset=".88" stop-color="#82a6d1" stop-opacity=".9"/><stop offset="1" stop-color="#5f84b4" stop-opacity=".92"/></radialGradient><radialGradient id="igd" gradientUnits="userSpaceOnUse" cx="94" cy="100" r="72"><stop offset="0" stop-color="#223c63" stop-opacity=".42"/><stop offset=".55" stop-color="#223c63" stop-opacity=".13"/><stop offset="1" stop-color="#223c63" stop-opacity="0"/></radialGradient><radialGradient id="igs" gradientUnits="userSpaceOnUse" cx="42" cy="26" r="54"><stop offset="0" stop-color="#ffffff" stop-opacity=".34"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".1"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient><linearGradient id="igr" gradientUnits="userSpaceOnUse" x1="12" y1="8" x2="86" y2="84"><stop offset="0" stop-color="#ffffff" stop-opacity=".62"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".16"/><stop offset=".7" stop-color="#ffffff" stop-opacity="0"/></linearGradient><linearGradient id="igr2" gradientUnits="userSpaceOnUse" x1="58" y1="58" x2="116" y2="120"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".34"/><stop offset="1" stop-color="#ffffff" stop-opacity=".48"/></linearGradient></defs>';
+svg.innerHTML='<defs><radialGradient id="igb" gradientUnits="userSpaceOnUse" cx="32" cy="19" r="86"><stop offset="0" stop-color="#ffffff" stop-opacity=".97"/><stop offset=".28" stop-color="#eaf5ff" stop-opacity=".93"/><stop offset=".56" stop-color="#c6ddf5" stop-opacity=".89"/><stop offset=".78" stop-color="#92b1d9" stop-opacity=".88"/><stop offset=".92" stop-color="#6d90c1" stop-opacity=".9"/><stop offset="1" stop-color="#52759f" stop-opacity=".93"/></radialGradient><linearGradient id="igr" gradientUnits="userSpaceOnUse" x1="6" y1="4" x2="86" y2="88"><stop offset="0" stop-color="#ffffff" stop-opacity=".58"/><stop offset=".22" stop-color="#ffffff" stop-opacity=".16"/><stop offset=".46" stop-color="#ffffff" stop-opacity="0"/><stop offset=".6" stop-color="#ffffff" stop-opacity="0"/><stop offset=".8" stop-color="#ffffff" stop-opacity=".24"/><stop offset="1" stop-color="#ffffff" stop-opacity=".46"/></linearGradient></defs>';
 for(const k in SYM3D){const sy=document.createElementNS(ns,'symbol');sy.setAttribute('id',k);sy.setAttribute('viewBox','0 0 64 64');sy.innerHTML=SYM3D[k];svg.append(sy)}
 document.body.append(svg)})();`;
 
