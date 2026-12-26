@@ -103,25 +103,32 @@ async function traceRaw(rgba, W, H) {
 async function makeIcon(buf) {
   const { data, info } = await sharp(buf).resize(64, 64, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height;
-  const { flat, mask } = await traceRaw(data, W, H);
+  let trans = 0;
+  for (let i = 0; i < W * H; i++) if (data[i * 4 + 3] < 110) trans++;
+  const { flat, mask } = traceRaw(data, W, H);
   const imgd = { width: W, height: H, data: flat };
   const maskd = { width: W, height: H, data: mask };
-
-  let paths = null;
-  for (const opts of [BASE, LEAN]) {
-    const svg = ImageTracer.imagedataToSVG(imgd, opts);
-    const found = pathsFromSvg(svg).filter(p => !(p.r > 220 && p.g < 70 && p.b > 220));
-    if (found.length) { paths = found; break; }
+  const dbg = { W, H, trans, tries: [] };
+  let best = null;
+  for (const [name, opts] of [['base', BASE], ['lean', LEAN]]) {
+    let svg;
+    try { svg = ImageTracer.imagedataToSVG(imgd, opts); }
+    catch (e) { dbg.tries.push({ name, err: String(e && e.message || e) }); continue; }
+    const all = pathsFromSvg(svg);
+    const found = all.filter(p => !(p.r > 220 && p.g < 70 && p.b > 220));
+    dbg.tries.push({ name, total: all.length, kept: found.length, fills: [...new Set(all.map(p => p.r + ',' + p.g + ',' + p.b))].slice(0, 8), head: all.length ? undefined : svg.slice(0, 200) });
+    if (!found.length) continue;
+    const msvg = ImageTracer.imagedataToSVG(maskd, { ...BASE, numberofcolors: 2, colorquantcycles: 1, ltres: 1, qtres: 1, pathomit: 2, colorsampling: 0, rightangleenhance: false });
+    const sil = pathsFromSvg(msvg).filter(p => p.r < 70 && p.g < 70 && p.b < 70).map(p => p.d);
+    const body = found.map(p => `<path fill="rgb(${p.r},${p.g},${p.b})" d="${p.d}"/>`).join('');
+    let clip = sil.map(d => `<path d="${d}"/>`).join('');
+    if (!clip) clip = found.map(p => `<path d="${p.d}"/>`).join('');
+    const built = `<defs><clipPath id="CLIPID">${clip}</clipPath></defs><g clip-path="url(#CLIPID)">${body}<rect x="0" y="0" width="64" height="64" fill="url(#ig)"/><rect x="0" y="0" width="64" height="64" fill="url(#id)"/></g>`;
+    if (!best || built.length < best.svg.length) best = { svg: built, lean: name === 'lean' };
+    if (best.svg.length <= 14000) break;
   }
-  if (!paths) throw new Error('no paths');
-
-  const msvg = ImageTracer.imagedataToSVG(maskd, { ...BASE, numberofcolors: 2, colorquantcycles: 1, ltres: 1, qtres: 1, pathomit: 2, colorsampling: 0, rightangleenhance: false });
-  const sil = pathsFromSvg(msvg).filter(p => p.r < 70 && p.g < 70 && p.b < 70).map(p => p.d);
-
-  let body = paths.map(p => `<path fill="rgb(${p.r},${p.g},${p.b})" d="${p.d}"/>`).join('');
-  let clip = sil.map(d => `<path d="${d}"/>`).join('');
-  if (!clip) clip = paths.map(p => `<path d="${p.d}"/>`).join('');
-  return `<defs><clipPath id="CLIPID">${clip}</clipPath></defs><g clip-path="url(#CLIPID)">${body}<rect x="0" y="0" width="64" height="64" fill="url(#ig)"/><rect x="0" y="0" width="64" height="64" fill="url(#id)"/></g>`;
+  if (!best) throw new Error('no paths ' + JSON.stringify(dbg));
+  return best;
 }
 
 const BUILDER = `
@@ -173,12 +180,9 @@ document.body.append(svg)})();`;
       const [k, info] = entries[cursor++];
       try {
         const buf = await grab(info.url);
-        let svg = await makeIcon(buf);
-        if (svg.length > 14000 && !info.wikiOnly) {
-          // retry leaner if huge
-          report.leanUsed++;
-        }
-        svg = svg.replace(/CLIPID/g, 'c' + (++idx));
+        const r = await makeIcon(buf);
+        if (r.lean) report.leanUsed++;
+        const svg = r.svg.replace(/CLIPID/g, 'c' + (++idx));
         out[k] = svg;
         report.totalBytes += svg.length;
         if (report.biggest.length < 8 || svg.length > report.biggest[report.biggest.length - 1].len) {
