@@ -100,6 +100,29 @@ async function makeIcon(buf) {
   const meta = await sharp(buf).metadata();
   const { data, info } = await sharp(buf).resize(RES, RES, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height;
+  // some wiki PNGs have an opaque near-white square background: make that border-connected white transparent
+  let bgRemoved = 0;
+  const isBgPx = i => data[i * 4 + 3] >= 72 && Math.min(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]) >= 230;
+  let border = 0, bwhite = 0;
+  for (let x = 0; x < W; x++) for (const y of [0, H - 1]) { border++; if (isBgPx(y * W + x)) bwhite++; }
+  for (let y = 0; y < H; y++) for (const x of [0, W - 1]) { border++; if (isBgPx(y * W + x)) bwhite++; }
+  if (bwhite / border > 0.8) {
+    const stack = [];
+    for (let x = 0; x < W; x++) for (const y of [0, H - 1]) { const i = y * W + x; if (isBgPx(i)) stack.push(i); }
+    for (let y = 0; y < H; y++) for (const x of [0, W - 1]) { const i = y * W + x; if (isBgPx(i)) stack.push(i); }
+    const seen = new Uint8Array(W * H);
+    while (stack.length) {
+      const i = stack.pop();
+      if (seen[i] || !isBgPx(i)) continue;
+      seen[i] = 1;
+      data[i * 4 + 3] = 0; bgRemoved++;
+      const x = i % W, y = (i - x) / W;
+      if (x > 0) stack.push(i - 1);
+      if (x < W - 1) stack.push(i + 1);
+      if (y > 0) stack.push(i - W);
+      if (y < H - 1) stack.push(i + W);
+    }
+  }
   const flat = new Uint8ClampedArray(W * H * 4), mask = new Uint8ClampedArray(W * H * 4);
   let trans = 0, minL = 255, maxL = 0;
   for (let i = 0; i < W * H; i++) {
@@ -149,6 +172,7 @@ async function makeIcon(buf) {
     if (best.svg.length <= 9000) break;
   }
   if (!best) throw new Error('no paths ' + JSON.stringify(dbg));
+  best.bgRemoved = bgRemoved;
   return best;
 }
 
@@ -197,6 +221,7 @@ document.body.append(svg)})();`;
         const g = await grab(info.url);
         const r = await makeIcon(g.buf);
         if (r.lean) report.leanUsed++;
+        if (r.bgRemoved) { report.bgRemovedKeys = report.bgRemovedKeys || []; report.bgRemovedKeys.push(k); }
         const svg = r.svg.replace(/CLIPID/g, 'c' + (++idx));
         out[k] = svg;
         report.totalBytes += svg.length;
