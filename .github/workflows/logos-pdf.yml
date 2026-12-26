@@ -1,0 +1,28 @@
+name: Generate element logos PDF
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/gen-logos-pdf.js'
+      - '.github/workflows/logos-pdf.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  logos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --prefix /tmp/logogen pdfkit@0.15.0 sharp@0.33.5
+      - run: NODE_PATH=/tmp/logogen/node_modules node scripts/gen-logos-pdf.js
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Alchemy-Element-Logos.pdf
+          git commit -m "Generate element icons review PDF" || echo "nothing to commit"
+          git push
