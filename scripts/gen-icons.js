@@ -18,9 +18,16 @@ function gameNames() {
 }
 
 async function fetchWiki() {
-  const res = await fetch(WIKI, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; AlchemyPlusIconGen/1.0)' } });
-  if (!res.ok) throw new Error('wiki ' + res.status);
-  return res.text();
+  const API = 'https://little-alchemy.fandom.com/api.php?action=parse&page=Elements_(Little_Alchemy_1)&prop=text&format=json&origin=*';
+  const H = { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15', 'accept': 'application/json,text/html;q=0.9,*/*;q=0.8', 'accept-language': 'en-US,en;q=0.9' };
+  try {
+    const r = await fetch(API, { headers: H });
+    if (r.ok) return (await r.json()).parse.text['*'];
+    console.log('api status', r.status);
+  } catch (e) { console.log('api fetch failed', String(e)); }
+  const r2 = await fetch(WIKI, { headers: H });
+  if (!r2.ok) throw new Error('wiki ' + r2.status);
+  return r2.text();
 }
 
 function parseImages(html) {
@@ -47,13 +54,17 @@ function parseImages(html) {
 }
 
 async function grab(url, tries = 3) {
+  const H = { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15', 'accept': 'image/avif,image/webp,image/png,image/*,*/*;q=0.8', 'referer': 'https://little-alchemy.fandom.com/' };
+  const urls = [url, 'https://images.weserv.nl/?url=' + encodeURIComponent(url.replace(/^https?:\/\//, ''))];
   let last;
-  for (let i = 0; i < tries; i++) {
-    try {
-      const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; AlchemyPlusIconGen/1.0)' } });
-      if (!r.ok) throw new Error('http ' + r.status);
-      return Buffer.from(await r.arrayBuffer());
-    } catch (e) { last = e; await new Promise(r => setTimeout(r, 600 * (i + 1))); }
+  for (const u of urls) {
+    for (let i = 0; i < tries; i++) {
+      try {
+        const r = await fetch(u, { headers: H });
+        if (!r.ok) throw new Error('http ' + r.status + ' ' + u.slice(0, 60));
+        return Buffer.from(await r.arrayBuffer());
+      } catch (e) { last = e; await new Promise(r => setTimeout(r, 500 * (i + 1))); }
+    }
   }
   throw last;
 }
