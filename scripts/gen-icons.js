@@ -81,7 +81,7 @@ async function grab(url, tries = 3) {
 
 // Remove an opaque white/near-white square background connected to the border.
 async function clean(buf) {
-  const { data, info } = await sharp(buf).resize(120, 120, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: 'lanczos3' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(buf).resize(192, 192, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: 'lanczos3' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height;
   const isBg = i => data[i * 4 + 3] >= 64 && Math.min(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]) >= 232;
   let border = 0, bwhite = 0;
@@ -174,16 +174,16 @@ function sculpt(data, W, H) {
 }
 
 // Colored 3D look: the site's own shape and colours, sculpted with soft lighting,
-// then framed in a 64x64 symbol with a drop shadow and a glassy top-lit sheen.
+// then framed in a 64x64 symbol as a crisp high-resolution raster icon.
 async function makeIcon(buf) {
   const { data, W, H, removed } = await clean(buf);
   const lit = sculpt(data, W, H);
   const face = await sharp(lit, { raw: { width: W, height: H, channels: 4 } })
-    .resize(144, 144, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: 'lanczos3' })
-    .sharpen({ sigma: 0.8 })
-    .webp({ quality: 90, alphaQuality: 95, effort: 5 })
+    .resize(192, 192, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: 'lanczos3' })
+    .sharpen({ sigma: 0.6 })
+    .webp({ quality: 88, alphaQuality: 97, effort: 5, smartSubsample: true })
     .toBuffer();
-  const round = `<g transform="translate(${PAD} ${PAD})"><g filter="url(#esd)"><image width="${IN}" height="${IN}" href="IMG"/></g></g>`;
+  const round = `<g transform="translate(${PAD} ${PAD})"><image width="${IN}" height="${IN}" href="IMG"/></g>`;
   return { face, round, removed, W, H };
 }
 
@@ -195,7 +195,6 @@ const HERO = {
 };
 
 const DEFS = `<defs>
-<filter id="esd" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="1.3" flood-color="#1a2442" flood-opacity=".34"/></filter>
 <linearGradient id="elit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
 <radialGradient id="espec" cx=".3" cy=".2" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
 <radialGradient id="efire" cx="50%" cy="82%" r="78%"><stop stop-color="#fff993"/><stop offset=".36" stop-color="#ffbd11"/><stop offset=".62" stop-color="#ff6515"/><stop offset=".83" stop-color="#f72c0b"/><stop offset="1" stop-color="#b01a06"/></radialGradient>
