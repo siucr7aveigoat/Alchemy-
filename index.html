@@ -61,7 +61,7 @@ html.dark #az{background:#24242e}html.dark #az label{color:#c8cbe0}html.dark #az
 html.dark .t{background:linear-gradient(rgba(27,27,34,.85),transparent)}html.dark .b{background:linear-gradient(transparent,rgba(27,27,34,.9))}
 html.dark .opt{background:#1f1f28}html.dark #pop{background:rgba(44,44,58,.78)}html.dark #lpop{background:rgba(44,44,58,.84)}html.dark #bub{background:rgba(120,125,170,.42);color:#fff}html.dark #hint{color:#a5a7b6}
 button.opt{width:100%;font-family:inherit;border:0;text-align:left;color:inherit}
-#reset span{color:#ff3b30}html.dark #reset span{color:#ff453a}
+#reset span,#reset b{color:#ff3b30}html.dark #reset span,html.dark #reset b{color:#ff453a}#reset b{font-weight:600;font-variant-numeric:tabular-nums}
 #rscrim{position:fixed;inset:0;z-index:1550000;display:none;background:rgba(20,24,44,.18);-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)}html.dark #rscrim{background:rgba(0,0,0,.35)}
 #rask{position:fixed;left:50%;top:50%;translate:-50% -50%;width:min(340px,calc(100vw - 36px));box-sizing:border-box;z-index:1600000;display:none;border-radius:30px;padding:24px 18px 18px;text-align:center}
 #rask p{margin:0 0 20px;font-size:18px;font-weight:600;line-height:1.3}
@@ -357,13 +357,14 @@ html.in,html.in body{background:#1d1a4b}</style>
 </div>
 </div>
 <label id="gear"><svg class="cog" viewBox="0 0 24 24"><path d="M19.5 9.9 L22.3 10.4 L22.3 13.6 L19.5 14.1 L18.8 15.8 L20.4 18.1 L18.1 20.4 L15.8 18.8 L14.1 19.5 L13.6 22.3 L10.4 22.3 L9.9 19.5 L8.2 18.8 L5.9 20.4 L3.6 18.1 L5.2 15.8 L4.5 14.1 L1.7 13.6 L1.7 10.4 L4.5 9.9 L5.2 8.2 L3.6 5.9 L5.9 3.6 L8.2 5.2 L9.9 4.5 L10.4 1.7 L13.6 1.7 L14.1 4.5 L15.8 5.2 L18.1 3.6 L20.4 5.9 L18.8 8.2Z"/><circle cx="12" cy="12" r="3.3"/></svg><svg class="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><input type="checkbox" switch></label>
-<div id="settings"><h2>Settings</h2><label class="opt"><span>Don’t mix previously combined elements</span><input type="checkbox" switch id="nore"><b class="dot">✓</b></label><label class="opt"><span>Show final elements</span><input type="checkbox" switch id="showfin"><b class="dot">✓</b></label><label class="opt"><span>Underline final elements</span><input type="checkbox" switch id="fin"><b class="dot">✓</b></label><label class="opt"><span>Don’t save positions on the workspace</span><input type="checkbox" switch id="nosave"><b class="dot">✓</b></label><label class="opt"><span>Hide names on the workspace</span><input type="checkbox" switch id="hide"><b class="dot">✓</b></label><button type="button" class="opt" id="reset"><span>Reset Progress</span></button><label id="theme"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg><svg class="auto" viewBox="0 0 24 24"><path d="M6 19l6-14 6 14M8.500 14h7"/></svg><input type="checkbox" switch></label><label id="lang"><span id="langname">English</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><input type="checkbox" switch></label></div>
+<div id="settings"><h2>Settings</h2><label class="opt"><span>Don’t mix previously combined elements</span><input type="checkbox" switch id="nore"><b class="dot">✓</b></label><label class="opt"><span>Show final elements</span><input type="checkbox" switch id="showfin"><b class="dot">✓</b></label><label class="opt"><span>Underline final elements</span><input type="checkbox" switch id="fin"><b class="dot">✓</b></label><label class="opt"><span>Don’t save positions on the workspace</span><input type="checkbox" switch id="nosave"><b class="dot">✓</b></label><label class="opt"><span>Hide names on the workspace</span><input type="checkbox" switch id="hide"><b class="dot">✓</b></label><button type="button" class="opt" id="reset"><span>Reset Progress</span><b id="pct">0%</b></button><label id="theme"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg><svg class="auto" viewBox="0 0 24 24"><path d="M6 19l6-14 6 14M8.500 14h7"/></svg><input type="checkbox" switch></label><label id="lang"><span id="langname">English</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><input type="checkbox" switch></label></div>
 <div id="rscrim"></div>
 <div id="rask" class="glass"><p class="rt">Are you sure you want to reset the whole progress?</p><div class="rb"><button type="button" class="rno">No</button><button type="button" class="ryes">Yes</button></div></div>
 <div id="intro"><div id="hero"><div id="aura"></div><div id="halo"></div><img id="logo" src="icon.png" alt=""></div><h1>Alchemy+</h1><label id="play">Create<input type="checkbox" switch></label></div>
 <div id="toast">
 </div>
 <script src="items.js"></script>
+<script src="icons.js"></script>
 <script>const REC=REC2;
 const R={},W={};REC.split(';').forEach(r=>{const[o,i]=r.split('='),p=i.split('+');R[[...p].sort().join()]=o;(W[o]=W[o]||[]).push(p)});
 const $=i=>document.getElementById(i),KEY='alchemyplus';
@@ -452,7 +453,7 @@ h.innerHTML=h.textContent.split(' ').map(w=>`<span style="display:inline-block">
 const off={scale:1,translate:'0 0',textShadow:'0 0 0 transparent'};
 h.querySelectorAll('i').forEach((c,i)=>[0,1,2].forEach(n=>c.animate([off,{scale:1.45,translate:'0 -6px',color:'#ff2338',textShadow:'0 0 9px #ff5563',offset:.4},off],{duration:480,delay:1200+n*2100+i*30})))}
 let shown='';
-function stat(){const n=''+found.length,el=$('num');if(n==shown)return;const old=shown.padStart(n.length);
+function stat(){const pc=Math.floor(found.length/(4+Object.keys(W).length)*100)+'%',pe=$('pct');if(pe&&pe.textContent!==pc)pe.textContent=pc;const n=''+found.length,el=$('num');if(n==shown)return;const old=shown.padStart(n.length);
 el.innerHTML=[...n].map((c,i)=>shown&&old[i]!=c?`<b><s class="o">${old[i]}</s><s class="n">${c}</s></b>`:`<b><s>${c}</s></b>`).join('');
 const t={duration:650,easing:'cubic-bezier(.12,.85,.18,1)',fill:'forwards'};
 el.querySelectorAll('.o').forEach(x=>x.animate([{translate:'0 0'},{translate:'0 -110%'}],t));el.querySelectorAll('.n').forEach(x=>x.animate([{translate:'0 110%'},{translate:'0 0'}],t));shown=n}
