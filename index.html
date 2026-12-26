@@ -460,7 +460,7 @@ const gear=$('gear'),panel=$('settings'),trash=$('trash'),theme=$('theme');let o
 for(const[id,d]of[['nore',false],['fin',true],['nosave',true],['hide',false]]){const c=$(id),v=load('alchemyplus-'+id);c.checked=v==null?d:!!v;
 const apply=()=>document.body.classList.toggle('o-'+id,c.checked);apply();
 c.onchange=()=>{save('alchemyplus-'+id,c.checked);apply();keep();c.nextElementSibling.animate([{scale:1},{scale:.6},{scale:1.35},{scale:.9},{scale:1}],380)}}
-[gear,trash,theme,$('lang'),$('reset')].forEach(b=>b.addEventListener('pointerdown',()=>b.animate([{scale:1},{scale:'.8 .88'},{scale:'1.22 1.12'},{scale:'.94 1.05'},{scale:1}],440)));
+[gear,trash,theme,$('lang')].forEach(b=>b.addEventListener('pointerdown',()=>b.animate([{scale:1},{scale:'.8 .88'},{scale:'1.22 1.12'},{scale:'.94 1.05'},{scale:1}],440)));
 const sys=matchMedia('(prefers-color-scheme: dark)');let mode=load('alchemyplus-theme')||'light';
 function paint(){document.documentElement.classList.toggle('dark',mode=='dark'||mode=='auto'&&sys.matches);theme.dataset.m=mode}
 sys.addEventListener('change',paint);paint();
@@ -488,9 +488,10 @@ function rollTxt(el,txt){if(!el)return;if(el._rfin)el._rfin();if(el.textContent=
 function applyLang(){const cur=LANGS.find(l=>l[0]==lang)||LANGS[0];rollTxt($('langname'),cur[1]);const pl=$('play');if(pl&&pl.firstChild)pl.firstChild.textContent=t('create');rollTxt($('hint'),t('hint'));const st=$('settings'),h2=st&&st.querySelector('h2');if(h2)rollTxt(h2,t('settings'));for(const id of ['nore','fin','nosave','hide']){const c=$(id);if(c&&c.previousElementSibling)rollTxt(c.previousElementSibling,t(id))}rollTxt($('reset').querySelector('span'),t('reset'));const rk=$('rask');rk.querySelector('.rt').textContent=t('sure');rk.querySelector('.rno').textContent=t('no');rk.querySelector('.ryes').textContent=t('yes');document.querySelectorAll('#list .el span,.placed span').forEach(s=>{const el=s.closest('.el');if(el&&el.dataset.n)rollTxt(s,tn(el.dataset.n))});lpop.querySelectorAll('.lr').forEach((b,i)=>b.classList.toggle('on',LANGS[i][0]==lang));const ck=lpop.querySelector('.lr.on b');if(ck)ck.animate([{scale:0},{scale:1.5,offset:.55},{scale:.88},{scale:1}],320)}
 langCk.onchange=()=>{if(langCk.checked)openLang();else closeLang()};
 const reset=$('reset'),rask=$('rask');let rT;
-function rOpen(){clearTimeout(rT);rask.style.display='block';rask.getAnimations().forEach(x=>x.cancel());rask.animate([{scale:.82,opacity:0},{scale:1.03,opacity:1,offset:.7},{scale:1}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'})}
+function rOpen(){clearTimeout(rT);rask.style.display='block';rask.getAnimations().forEach(x=>x.cancel());rask.animate([{scale:.88,opacity:0},{scale:1.025,opacity:1,offset:.55},{scale:.982,offset:.78},{scale:1}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'})}
 function rClose(){if(rask.style.display!=='block')return;clearTimeout(rT);rask.getAnimations().forEach(x=>x.cancel());rask.animate([{scale:1,opacity:1},{scale:.86,opacity:0}],{duration:150,easing:'ease-in'});rT=setTimeout(()=>{rask.style.display='none'},155)}
 reset.onclick=()=>{closeLang();rOpen()};
+reset.addEventListener('pointerdown',()=>reset.animate([{scale:1},{scale:'.94 .96'},{scale:'1.04 1.035'},{scale:'.985 1'},{scale:1}],320));
 rask.querySelector('.rno').onclick=rClose;
 rask.querySelector('.ryes').onclick=()=>{found=['Fire','Water','Earth','Air'];used.clear();try{localStorage.removeItem(KEY);localStorage.removeItem('alchemyplus-used');localStorage.removeItem('alchemyplus-table')}catch(e){}document.querySelectorAll('.placed,.gone').forEach(t=>t.remove());draw();stat();keep();rClose();if(opened){const g=gear.querySelector('input');g.checked=false;g.onchange()}};
 applyLang();
