@@ -104,7 +104,7 @@ async function makeIcon(buf) {
   let trans = 0, minL = 255, maxL = 0;
   for (let i = 0; i < W * H; i++) {
     const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2], a = data[i * 4 + 3];
-    if (a < 36) {
+    if (a < 72) {
       trans++;
       flat[i * 4] = 254; flat[i * 4 + 1] = 0; flat[i * 4 + 2] = 254; flat[i * 4 + 3] = 255;
       mask[i * 4] = 255; mask[i * 4 + 1] = 255; mask[i * 4 + 2] = 255; mask[i * 4 + 3] = 255;
