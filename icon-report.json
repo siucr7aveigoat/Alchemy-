@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T18:59:51.224Z",
+  "generatedAt": "2026-12-26T19:01:37.612Z",
   "gameCount": 591,
   "wikiCount": 593,
   "unmatchedGame": [],
@@ -7,137 +7,137 @@
     {
       "name": "Little alchemy (element) 2",
       "norm": "littlealchemyelement2",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/4/4a/Little_alchemy_%28element%29_2.svg/revision/latest"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/4/4a/Little_alchemy_%28element%29_2.svg/revision/latest?cb=20210901125749"
     },
     {
       "name": "MoM icon",
       "norm": "momicon",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/5/54/MoM_icon.png/revision/latest"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/5/54/MoM_icon.png/revision/latest?cb=20211120184133"
     }
   ],
   "failed": [
     {
       "key": "Air",
       "name": "Air",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/5/5f/Air.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3804,\"tries\":[{\"name\":\"base\",\"total\":19,\"kept\":0,\"fills\":[\"249,15,254\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":19,\"kept\":0,\"fills\":[\"249,15,254\",\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/5/5f/Air.png/revision/latest?cb=20261223115518",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3804,\"samples\":[[212,232,255,113],[212,233,255,114],[212,233,255,114],[210,233,255,114],[210,233,255,114],[210,233,255,114]],\"bufLen\":2956,\"meta\":{\"fmt\":\"webp\",\"w\":300,\"h\":300,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":19,\"kept\":0,\"fills\":[\"249,15,254\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":19,\"kept\":0,\"fills\":[\"249,15,254\",\"254,0,254\"]}]}"
     },
     {
       "key": "Alligator",
       "name": "Alligator",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/a/a4/Alligator.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3649,\"tries\":[{\"name\":\"base\",\"total\":3,\"kept\":0,\"fills\":[\"229,4,229\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":3,\"kept\":0,\"fills\":[\"229,4,229\",\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/a/a4/Alligator.png/revision/latest?cb=20210824150908",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3649,\"samples\":[[37,56,33,164],[35,57,34,151],[31,54,31,138],[31,53,29,131],[31,51,29,124],[28,47,26,120]],\"bufLen\":1372,\"meta\":{\"fmt\":\"webp\",\"w\":74,\"h\":74,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":3,\"kept\":0,\"fills\":[\"229,4,229\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":3,\"kept\":0,\"fills\":[\"229,4,229\",\"254,0,254\"]}]}"
     },
     {
       "key": "Aquarium",
       "name": "Aquarium",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/e/e1/Aquarium.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":4096,\"tries\":[{\"name\":\"base\",\"total\":1,\"kept\":0,\"fills\":[\"254,0,254\"]},{\"name\":\"lean\",\"total\":1,\"kept\":0,\"fills\":[\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/e/e1/Aquarium.png/revision/latest?cb=20261223120827",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":4096,\"samples\":[],\"bufLen\":3288,\"meta\":{\"fmt\":\"webp\",\"w\":300,\"h\":300,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":1,\"kept\":0,\"fills\":[\"254,0,254\"]},{\"name\":\"lean\",\"total\":1,\"kept\":0,\"fills\":[\"254,0,254\"]}]}"
     },
     {
       "key": "Bacon",
       "name": "Bacon",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/f/f6/Bacon.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3592,\"tries\":[{\"name\":\"base\",\"total\":4,\"kept\":0,\"fills\":[\"244,9,231\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":2,\"kept\":0,\"fills\":[\"244,9,231\",\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/f/f6/Bacon.png/revision/latest?cb=20210825123025",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3592,\"samples\":[[231,196,196,161],[232,198,198,207],[222,175,175,218],[192,105,105,208],[172,57,57,196],[158,22,22,160]],\"bufLen\":1362,\"meta\":{\"fmt\":\"webp\",\"w\":74,\"h\":74,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":4,\"kept\":0,\"fills\":[\"244,9,231\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":2,\"kept\":0,\"fills\":[\"244,9,231\",\"254,0,254\"]}]}"
     },
     {
       "key": "Bridge",
       "name": "Bridge",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/8/80/Bridge.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3754,\"tries\":[{\"name\":\"base\",\"total\":7,\"kept\":0,\"fills\":[\"242,1,234\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":5,\"kept\":0,\"fills\":[\"242,1,234\",\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/8/80/Bridge.png/revision/latest?cb=20210824134210",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3754,\"samples\":[[128,0,0,139],[128,0,0,160],[127,0,0,174],[128,0,0,191],[132,0,0,222],[130,0,0,225]],\"bufLen\":1224,\"meta\":{\"fmt\":\"webp\",\"w\":74,\"h\":74,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":7,\"kept\":0,\"fills\":[\"242,1,234\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":5,\"kept\":0,\"fills\":[\"242,1,234\",\"254,0,254\"]}]}"
     },
     {
       "key": "Broom",
       "name": "Broom",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/2/26/Broom.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3735,\"tries\":[{\"name\":\"base\",\"total\":2,\"kept\":0,\"fills\":[\"244,8,235\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":2,\"kept\":0,\"fills\":[\"244,8,235\",\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/2/26/Broom.png/revision/latest?cb=20210825134838",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3735,\"samples\":[[64,34,0,151],[64,32,0,151],[65,34,0,134],[64,34,0,220],[64,34,0,212],[65,32,0,158]],\"bufLen\":1702,\"meta\":{\"fmt\":\"webp\",\"w\":74,\"h\":74,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":2,\"kept\":0,\"fills\":[\"244,8,235\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":2,\"kept\":0,\"fills\":[\"244,8,235\",\"254,0,254\"]}]}"
     },
     {
       "key": "CandyCane",
       "name": "Candy Cane",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/7/7a/Candy_cane.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3744,\"tries\":[{\"name\":\"base\",\"total\":3,\"kept\":0,\"fills\":[\"252,9,242\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":3,\"kept\":0,\"fills\":[\"252,9,242\",\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/7/7a/Candy_cane.png/revision/latest?cb=20210825160448",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3744,\"samples\":[[246,68,68,162],[236,164,164,201],[229,229,229,225],[230,222,222,244],[241,126,126,252],[249,40,40,249]],\"bufLen\":1256,\"meta\":{\"fmt\":\"webp\",\"w\":74,\"h\":74,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":3,\"kept\":0,\"fills\":[\"252,9,242\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":3,\"kept\":0,\"fills\":[\"252,9,242\",\"254,0,254\"]}]}"
     },
     {
       "key": "Cigarette",
       "name": "Cigarette",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/1/1f/Cigarette.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3748,\"tries\":[{\"name\":\"base\",\"total\":3,\"kept\":0,\"fills\":[\"250,15,243\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":3,\"kept\":0,\"fills\":[\"250,15,243\",\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/1/1f/Cigarette.png/revision/latest?cb=20210824134215",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3748,\"samples\":[[77,77,77,113],[76,76,76,131],[76,76,76,131],[77,77,77,112],[77,77,77,120],[76,76,76,130]],\"bufLen\":1576,\"meta\":{\"fmt\":\"webp\",\"w\":74,\"h\":74,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":3,\"kept\":0,\"fills\":[\"250,15,243\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":3,\"kept\":0,\"fills\":[\"250,15,243\",\"254,0,254\"]}]}"
     },
     {
       "key": "DoubleRainbow!",
       "name": "Double Rainbow!",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/0/01/Double_rainbow%21.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":4077,\"tries\":[{\"name\":\"base\",\"total\":2,\"kept\":0,\"fills\":[\"253,0,253\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":2,\"kept\":0,\"fills\":[\"253,0,253\",\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/0/01/Double_rainbow%21.png/revision/latest?cb=20210825160544",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":4077,\"samples\":[[168,67,154,111],[164,57,158,121],[163,40,165,128],[161,39,165,136],[168,38,158,129],[172,34,155,120]],\"bufLen\":3976,\"meta\":{\"fmt\":\"webp\",\"w\":74,\"h\":74,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":2,\"kept\":0,\"fills\":[\"253,0,253\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":2,\"kept\":0,\"fills\":[\"253,0,253\",\"254,0,254\"]}]}"
     },
     {
       "key": "DryIce",
       "name": "Dry Ice",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/7/74/Dry_ice.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3686,\"tries\":[{\"name\":\"base\",\"total\":3,\"kept\":0,\"fills\":[\"252,24,253\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":2,\"kept\":0,\"fills\":[\"252,24,253\",\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/7/74/Dry_ice.png/revision/latest?cb=20210825160550",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3686,\"samples\":[[248,248,248,141],[246,246,246,175],[248,248,248,187],[247,247,247,183],[245,245,245,158],[245,245,245,123]],\"bufLen\":2012,\"meta\":{\"fmt\":\"webp\",\"w\":74,\"h\":74,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":3,\"kept\":0,\"fills\":[\"252,24,253\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":2,\"kept\":0,\"fills\":[\"252,24,253\",\"254,0,254\"]}]}"
     },
     {
       "key": "Fireworks",
       "name": "Fireworks",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/6/62/Fireworks.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":4082,\"tries\":[{\"name\":\"base\",\"total\":5,\"kept\":0,\"fills\":[\"253,0,253\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":1,\"kept\":0,\"fills\":[\"254,0,254\"]}]}"
-    },
-    {
-      "key": "Ghost",
-      "name": "Ghost",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/a/ab/Ghost.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3977,\"tries\":[{\"name\":\"base\",\"total\":6,\"kept\":0,\"fills\":[\"252,6,253\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":3,\"kept\":0,\"fills\":[\"252,6,253\",\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/6/62/Fireworks.png/revision/latest?cb=20210826121546",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":4082,\"samples\":[[220,226,23,124],[217,228,25,114],[221,223,23,120],[197,216,47,131],[191,222,48,132],[179,215,59,121]],\"bufLen\":3680,\"meta\":{\"fmt\":\"webp\",\"w\":74,\"h\":74,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":5,\"kept\":0,\"fills\":[\"253,0,253\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":1,\"kept\":0,\"fills\":[\"254,0,254\"]}]}"
     },
     {
       "key": "Glasses",
       "name": "Glasses",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/b/b4/Glasses.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3865,\"tries\":[{\"name\":\"base\",\"total\":4,\"kept\":0,\"fills\":[\"241,2,241\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":4,\"kept\":0,\"fills\":[\"241,2,241\",\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/b/b4/Glasses.png/revision/latest?cb=20210911151428",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3865,\"samples\":[[56,56,56,141],[59,59,59,178],[59,59,59,177],[59,59,59,125],[44,44,44,169],[42,42,42,189]],\"bufLen\":1940,\"meta\":{\"fmt\":\"webp\",\"w\":74,\"h\":74,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":4,\"kept\":0,\"fills\":[\"241,2,241\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":4,\"kept\":0,\"fills\":[\"241,2,241\",\"254,0,254\"]}]}"
+    },
+    {
+      "key": "Ghost",
+      "name": "Ghost",
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/a/ab/Ghost.png/revision/latest?cb=20210826133423",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3977,\"samples\":[[215,216,223,115],[216,217,224,126],[215,216,223,122],[217,219,225,116],[217,219,225,118],[217,219,225,121]],\"bufLen\":2360,\"meta\":{\"fmt\":\"webp\",\"w\":74,\"h\":74,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":6,\"kept\":0,\"fills\":[\"252,6,253\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":3,\"kept\":0,\"fills\":[\"252,6,253\",\"254,0,254\"]}]}"
     },
     {
       "key": "Grass",
       "name": "Grass",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/c/c5/Grass.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3576,\"tries\":[{\"name\":\"base\",\"total\":18,\"kept\":0,\"fills\":[\"223,15,222\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":6,\"kept\":0,\"fills\":[\"223,15,222\",\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/c/c5/Grass.png/revision/latest?cb=20210824134234",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3576,\"samples\":[[17,171,2,121],[10,157,4,122],[32,163,6,119],[11,99,0,139],[5,85,5,111],[22,192,0,114]],\"bufLen\":3882,\"meta\":{\"fmt\":\"webp\",\"w\":74,\"h\":74,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":18,\"kept\":0,\"fills\":[\"223,15,222\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":6,\"kept\":0,\"fills\":[\"223,15,222\",\"254,0,254\"]}]}"
     },
     {
       "key": "Hail",
       "name": "Hail",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/2/23/Hail.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":4092,\"tries\":[{\"name\":\"base\",\"total\":2,\"kept\":0,\"fills\":[\"253,0,254\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":1,\"kept\":0,\"fills\":[\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/2/23/Hail.png/revision/latest?cb=20210826133446",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":4092,\"samples\":[[92,172,255,111],[98,177,255,114],[114,184,255,119],[132,193,255,116]],\"bufLen\":860,\"meta\":{\"fmt\":\"webp\",\"w\":74,\"h\":74,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":2,\"kept\":0,\"fills\":[\"253,0,254\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":1,\"kept\":0,\"fills\":[\"254,0,254\"]}]}"
     },
     {
       "key": "Helicopter",
       "name": "Helicopter",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/f/fd/Helicopter.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3607,\"tries\":[{\"name\":\"base\",\"total\":3,\"kept\":0,\"fills\":[\"247,24,249\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":2,\"kept\":0,\"fills\":[\"247,24,249\",\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/f/fd/Helicopter.png/revision/latest?cb=20210826133459",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":3607,\"samples\":[[17,19,25,132],[17,20,26,179],[7,11,16,142],[8,12,16,191],[185,187,190,138],[185,188,191,172]],\"bufLen\":2584,\"meta\":{\"fmt\":\"webp\",\"w\":74,\"h\":74,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":3,\"kept\":0,\"fills\":[\"247,24,249\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":2,\"kept\":0,\"fills\":[\"247,24,249\",\"254,0,254\"]}]}"
     },
     {
       "key": "Light",
       "name": "Light",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/a/a6/Light.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":4013,\"tries\":[{\"name\":\"base\",\"total\":2,\"kept\":0,\"fills\":[\"254,4,248\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":2,\"kept\":0,\"fills\":[\"254,4,248\",\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/a/a6/Light.png/revision/latest?cb=20210824150951",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":4013,\"samples\":[[255,230,0,112],[255,230,0,113],[255,228,0,113],[255,229,0,110],[255,229,0,110],[255,226,0,115]],\"bufLen\":1380,\"meta\":{\"fmt\":\"webp\",\"w\":74,\"h\":74,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":2,\"kept\":0,\"fills\":[\"254,4,248\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":2,\"kept\":0,\"fills\":[\"254,4,248\",\"254,0,254\"]}]}"
     },
     {
       "key": "Rainbow",
       "name": "Rainbow",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/1/1e/Rainbow.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":4096,\"tries\":[{\"name\":\"base\",\"total\":1,\"kept\":0,\"fills\":[\"254,0,254\"]},{\"name\":\"lean\",\"total\":1,\"kept\":0,\"fills\":[\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/1/1e/Rainbow.png/revision/latest?cb=20261223122345",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":4096,\"samples\":[],\"bufLen\":13728,\"meta\":{\"fmt\":\"webp\",\"w\":300,\"h\":300,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":1,\"kept\":0,\"fills\":[\"254,0,254\"]},{\"name\":\"lean\",\"total\":1,\"kept\":0,\"fills\":[\"254,0,254\"]}]}"
     },
     {
       "key": "Web",
       "name": "Web",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/f/f8/Web.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":4095,\"tries\":[{\"name\":\"base\",\"total\":1,\"kept\":0,\"fills\":[\"254,0,254\"]},{\"name\":\"lean\",\"total\":1,\"kept\":0,\"fills\":[\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/f/f8/Web.png/revision/latest?cb=20210826142956",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":4095,\"samples\":[[68,68,77,116]],\"bufLen\":3122,\"meta\":{\"fmt\":\"webp\",\"w\":74,\"h\":74,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":1,\"kept\":0,\"fills\":[\"254,0,254\"]},{\"name\":\"lean\",\"total\":1,\"kept\":0,\"fills\":[\"254,0,254\"]}]}"
     },
     {
       "key": "Wind",
       "name": "Wind",
-      "url": "https://static.wikia.nocookie.net/little-alchemy/images/b/bf/Wind.png/revision/latest",
-      "err": "no paths {\"W\":64,\"H\":64,\"trans\":4064,\"tries\":[{\"name\":\"base\",\"total\":7,\"kept\":0,\"fills\":[\"252,0,252\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":2,\"kept\":0,\"fills\":[\"252,0,252\",\"254,0,254\"]}]}"
+      "url": "https://static.wikia.nocookie.net/little-alchemy/images/b/bf/Wind.png/revision/latest?cb=20261223120335",
+      "err": "no paths {\"W\":64,\"H\":64,\"trans\":4064,\"samples\":[[87,87,87,112],[74,74,74,111],[70,70,70,123],[72,72,72,127],[72,72,72,114],[76,76,76,118]],\"bufLen\":11770,\"meta\":{\"fmt\":\"webp\",\"w\":300,\"h\":300,\"ch\":4,\"hasAlpha\":true},\"tries\":[{\"name\":\"base\",\"total\":7,\"kept\":0,\"fills\":[\"252,0,252\",\"254,0,254\"]},{\"name\":\"lean\",\"total\":2,\"kept\":0,\"fills\":[\"252,0,252\",\"254,0,254\"]}]}"
     }
   ],
-  "totalBytes": 2498409,
+  "totalBytes": 2496212,
   "biggest": [
     {
       "key": "Rust",
@@ -173,13 +173,13 @@
     }
   ],
   "leanUsed": 59,
-  "iconsFileBytes": 2597161,
+  "iconsFileBytes": 2594864,
   "iconsCount": 573,
   "iconKeysSample": [
-    "Earth",
+    "Doge",
     "KeyboardCat",
     "Nessie",
     "Fire",
-    "Water"
+    "AstronautIceCream"
   ]
 }
