@@ -1,5 +1,6 @@
-// Generates icons.js: every Little Alchemy icon redrawn in a rich, colorful 3D emoji style
-// from the Little Alchemy website PNGs (full color, soft shading, highlights, drop shadow).
+// Generates icons.js: every Little Alchemy icon rebuilt as a simple 3D, logo-style icon.
+// The seven approved hero icons are exact vectors; the rest are the site artwork
+// re-lit and colour-boosted into the same vivid, soft-3D look.
 const fs = require('fs');
 const sharp = require('sharp');
 
@@ -108,8 +109,8 @@ async function clean(buf) {
   return { data, W, H, removed };
 }
 
-// Sculpt a soft dome height map from the silhouette, light it from the top-left
-// with diffuse + specular + edge shading, and boost the site colours' saturation.
+// Vivid, simple 3D look: boost saturation, add a smooth top-left-to-bottom-right
+// gradient, a soft rounded volume and a gentle sheen — no harsh glass glints.
 function sculpt(data, W, H) {
   const N = W, M = W * H;
   const a = new Uint8Array(M);
@@ -133,7 +134,7 @@ function sculpt(data, W, H) {
     if (x > 0 && y < H - 1) v = Math.min(v, d[i + W - 1] + D);
     d[i] = v;
   }
-  const R = N * 0.16, h = new Float32Array(M);
+  const R = N * 0.15, h = new Float32Array(M);
   for (let i = 0; i < M; i++) {
     const t = Math.min(1, d[i] / R);
     h[i] = Math.sqrt(Math.max(0, 1 - (1 - t) * (1 - t)));
@@ -141,9 +142,9 @@ function sculpt(data, W, H) {
   let minX = W, maxX = 0, minY = H, maxY = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (a[y * W + x]) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
   const bw = Math.max(1, maxX - minX), bh = Math.max(1, maxY - minY);
-  const Lx = -0.48, Ly = -0.58, Lz = 0.66; // light from top-left
-  const Hx = -0.33, Hy = -0.40, Hz = 0.85; // halfway vector for specular
-  const S = 1.3, out = Buffer.from(data);
+  const Lx = -0.40, Ly = -0.55, Lz = 0.73; // light from top-left
+  const Hx = -0.26, Hy = -0.35, Hz = 0.90; // soft highlight direction
+  const S = 1.1, out = Buffer.from(data);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x; if (!a[i]) continue;
     const xl = x > 0 ? i - 1 : i, xr = x < W - 1 ? i + 1 : i, yu = y > 0 ? i - W : i, yd = y < H - 1 ? i + W : i;
@@ -151,63 +152,72 @@ function sculpt(data, W, H) {
     const il = 1 / Math.sqrt(gx * gx + gy * gy + 1);
     const nx = -gx * il, ny = -gy * il, nz = il;
     const diff = Math.max(0, nx * Lx + ny * Ly + nz * Lz);
-    const spec = Math.pow(Math.max(0, nx * Hx + ny * Hy + nz * Hz), 22);
-    const edge = Math.min(1, d[i] / (N * 0.055));
+    const spec = Math.pow(Math.max(0, nx * Hx + ny * Hy + nz * Hz), 12);
+    const edge = Math.min(1, d[i] / (N * 0.045));
     const u = (x - minX) / bw, v = (y - minY) / bh;
-    const tone = 1 + 0.17 * Math.max(-1, Math.min(1, (0.52 - u) * 0.95 + (0.58 - v) * 0.85));
-    const f = (0.6 + diff * 0.66) * tone * (0.8 + 0.2 * edge);
-    let r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
-    const gray = 0.299 * r + 0.587 * g + 0.114 * b;
-    r = (gray + (r - gray) * 1.42) * f; g = (gray + (g - gray) * 1.42) * f; b = (gray + (b - gray) * 1.42) * f;
-    // glossy top-left sheen and a soft bottom bounce, like the emoji set
-    const q1 = (u - 0.34) / 0.28, q2 = (v - 0.27) / 0.18;
-    const gl = Math.pow(Math.exp(-0.5 * (q1 * q1 + q2 * q2)), 1.3) * 105;
-    const q3 = (u - 0.31) / 0.10, q4 = (v - 0.22) / 0.08;
-    const gl2 = Math.exp(-0.5 * (q3 * q3 + q4 * q4)) * 80;
-    const bounce = Math.pow(Math.max(0, (v - 0.84) / 0.16), 2) * 22;
-    const sp = spec * 90 + gl + gl2 + bounce;
+    // smooth gradient across the icon: light top-left, deeper bottom-right
+    const g = Math.max(-1, Math.min(1, (0.5 - u) * 1.25 + (0.52 - v) * 1.25));
+    const tone = 1 + 0.17 * g;
+    const vol = 0.94 + 0.12 * diff;
+    const rim = 0.965 + 0.035 * edge;
+    let r = data[i * 4], gg = data[i * 4 + 1], b = data[i * 4 + 2];
+    const gray = 0.299 * r + 0.587 * gg + 0.114 * b;
+    const sat = 1.62;
+    r = gray + (r - gray) * sat; gg = gray + (gg - gray) * sat; b = gray + (b - gray) * sat;
+    const f = tone * vol * rim * 1.02;
+    r *= f; gg *= f; b *= f;
+    const q1 = (u - 0.31) / 0.27, q2 = (v - 0.24) / 0.18;
+    const sheen = Math.exp(-0.5 * (q1 * q1 + q2 * q2)) * 26;
+    const sp = sheen * (0.45 + 0.55 * edge) + spec * 44;
     out[i * 4] = Math.max(0, Math.min(255, r + sp));
-    out[i * 4 + 1] = Math.max(0, Math.min(255, g + sp * 0.98));
-    out[i * 4 + 2] = Math.max(0, Math.min(255, b + sp * 0.94));
+    out[i * 4 + 1] = Math.max(0, Math.min(255, gg + sp * 0.99));
+    out[i * 4 + 2] = Math.max(0, Math.min(255, b + sp * 0.97));
   }
   return out;
 }
 
-// Colored 3D look: the site's own shape and colours, sculpted with soft lighting,
-// then framed in a 64x64 symbol as a crisp high-resolution raster icon.
 async function makeIcon(buf) {
   const { data, W, H, removed } = await clean(buf);
   const lit = sculpt(data, W, H);
   const face = await sharp(lit, { raw: { width: W, height: H, channels: 4 } })
     .resize(192, 192, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: 'lanczos3' })
-    .sharpen({ sigma: 0.6 })
-    .webp({ quality: 88, alphaQuality: 97, effort: 5, smartSubsample: true })
+    .sharpen({ sigma: 0.5 })
+    .webp({ quality: 90, alphaQuality: 97, effort: 5, smartSubsample: true })
     .toBuffer();
   const round = `<g transform="translate(${PAD} ${PAD})"><image width="${IN}" height="${IN}" href="IMG"/></g>`;
   return { face, round, removed, W, H };
 }
 
-// Hero icons (the ones the user approved as the style): rebuilt as hand-shaped vectors.
+// The approved hero icons: website shapes redrawn as clean vector gradients.
+function airDash() {
+  let s = '';
+  const rows = [40, 82, 124, 166, 208, 250];
+  rows.forEach((y, i) => {
+    const off = i % 2 === 0 ? 30 : 0;
+    [0, 106, 211].forEach(x => { s += `<rect x="${off + x}" y="${y}" width="59" height="10" rx="5" fill="url(#wind)"/>`; });
+  });
+  return s;
+}
+
 const HERO = {
-  Fire: '<g transform="translate(0.8 0.2) scale(0.52)"><path fill="url(#efire)" d="M61 111C34 111 16 95 19 71Q20 62 26 54C25 67 34 71 35 60C36 49 30 46 36 33Q37 42 43 40C54 35 58 17 49 4C68 11 82 27 81 45C81 55 89 54 90 40C104 60 91 67 99 76Q103 72 103 67C108 89 91 111 61 111Z"/><path fill="#ff8725" d="M30 77C41 83 45 66 43 57C55 62 70 36 61 21C82 41 64 61 78 66Q84 68 87 57C97 87 79 105 62 109C43 108 32 95 30 77"/><path fill="url(#egold)" d="M60 111C39 109 34 92 40 79Q43 89 49 82C54 75 49 66 60 53C58 67 76 70 72 88Q80 85 81 76C91 96 75 111 60 111"/><path fill="url(#egl)" opacity=".8" d="M54 10C65 20 59 37 49 46C43 52 46 58 51 55C65 48 73 24 54 10M25 62Q18 77 28 85Q32 86 30 80Z"/><path fill="#ff6420" d="M24 47Q19 40 29 31Q30 41 24 47M87 30Q80 27 81 19Q89 24 87 30"/><ellipse cx="60" cy="112" rx="44" ry="7" fill="url(#esh)"/></g>',
-  Water: '<g transform="translate(0.8 0.2) scale(0.52)"><ellipse cx="60" cy="112" rx="44" ry="7" fill="url(#esh)"/><path d="M57 8Q60 2 63 8C74 31 100 52 100 73C100 95 83 111 60 111S20 95 20 73C20 51 46 31 57 8Z" fill="url(#ewat)" stroke="#126cd6" stroke-width="1.2"/><ellipse cx="60" cy="74" rx="37" ry="34" fill="url(#eaq)"/><path fill="url(#egl)" d="M59 10C55 29 41 47 38 65C35 81 20 74 29 55C34 44 53 23 59 10"/><ellipse cx="40" cy="51" rx="5.4" ry="11.5" transform="rotate(32 40 51)" fill="#fff" opacity=".93"/><circle cx="33" cy="68" r="3.4" fill="#fff" opacity=".77"/><path d="M68 24Q105 64 93 81Q99 61 68 24" fill="#b9faff" opacity=".7"/><path d="M35 93Q57 113 85 91C77 106 49 111 35 93" fill="#c7ffff" opacity=".8"/></g>',
-  Earth: '<g transform="translate(0.8 0.2) scale(0.52)"><ellipse cx="60" cy="109" rx="59" ry="9" fill="url(#esh)"/><path fill="url(#esoil)" d="M7 65L19 42L101 42L114 63L108 91Q106 98 98 100Q61 116 21 101Q12 98 11 89Z"/><path fill="#572514" opacity=".55" d="M9 74L9 59L111 58L111 81Q105 90 98 79Q91 73 86 83Q78 94 70 82Q66 77 59 80Q47 85 42 77Q37 73 32 81Q23 91 19 79Z"/><use href="#epeb" transform="translate(32 92) rotate(19) scale(.8)"/><use href="#epeb" transform="translate(56 88) rotate(-14)"/><use href="#epeb" transform="translate(74 99) scale(.6)"/><use href="#epeb" transform="translate(96 88) scale(.69)"/><path stroke="#75331a" stroke-width="3.5" stroke-linecap="round" d="M42 99h1M70 89h.4M19 86h1M87 94h1M45 85h.2M59 101h1"/><path fill="url(#eleaf)" d="M36 40Q32 24 19 20Q34 18 41 28Q39 17 45 10Q47 23 52 30Q57 18 67 19L56 40M81 37Q80 23 76 20Q85 22 87 30Q93 19 102 22Q94 27 91 42"/><path fill="url(#egrass)" d="M5 65Q4 56 12 51Q14 43 24 40Q30 29 43 32Q57 22 72 30Q84 27 92 36Q105 38 107 48Q118 54 115 68C114 78 106 82 100 75Q93 67 87 77Q78 91 70 78Q67 73 61 75Q48 80 42 72Q36 68 32 76Q24 86 18 75Q5 76 5 65"/><path fill="none" stroke="#ecff98" stroke-width="3.2" opacity=".62" stroke-linecap="round" d="M17 52Q19 45 29 44Q34 35 44 37M50 34Q57 30 64 32"/><path fill="#469b1c" d="M28 62l-6-8 8 4 5-8-1 12M71 52l-7-9 8 5 6-9-2 12M93 61l-4-6 6 3 6-6-3 9"/><path fill="#e2ff75" d="M46 55l-5-8 8 5 4-8-1 10M61 66l-6-6 7 3 4-6-1 8"/></g>'
+  Earth: '<g transform="translate(4 6.9) scale(.18667)"><path fill="url(#dirt)" d="M0 98L132 58 300 101 133 247 20 138 26 132Z"/><path fill="#50210e" opacity=".32" d="M0 98L49 113 26 132ZM69 119L159 109 133 247Z"/><path fill="#ffb350" opacity=".22" d="M20 138L69 119 133 247Z"/><path fill="#482015" opacity=".4" d="M201 128L300 101 133 247Z"/><path fill="url(#turf)" d="M0 98L48 84 60 60 96 69 132 57 201 70 267 68 249 81 300 101 242 104 201 128 159 109 80 136 69 119 20 138 48 113Z"/><path fill="#e9ffa0" opacity=".42" d="M60 60L96 69 132 57 201 70 133 62 97 73Z"/><path fill="#205f25" d="M211 95Q201 90 201 55Q205 79 212 86L217 64 217 87Q233 76 239 56Q233 88 211 95M49 90L38 78 48 83 54 71 52 90Z"/><path d="M49 88L43 70" stroke="#35892d" stroke-width="3"/><path fill="#ff437b" d="M40 67Q40 59 46 64Q53 63 49 70Q51 77 43 74Q36 77 38 70Q34 66 40 67"/><circle cx="44" cy="69" r="3" fill="#ffdf67"/><path fill="#57271a" opacity=".7" d="M120 149q4-4 11 1q-2 9-9 4ZM75 174q9-1 10 7q-8 0-10-7M199 159q8-3 6 8q-6 1-6-8"/></g>',
+  Water: '<g transform="translate(4 4) scale(.18667)"><path fill="url(#sea)" d="M150 0C145 133 60 159 60 226C60 275 97 300 150 300C203 300 240 275 240 226C240 159 155 133 150 0Z"/><ellipse cx="110" cy="203" rx="16" ry="33" transform="rotate(28 110 203)" fill="#fff" opacity=".55"/></g>',
+  Fire: '<g transform="translate(4 4) scale(.18667)"><path fill="url(#hot)" d="M116 0Q133 15 146 40L148 28Q197 96 202 158Q216 145 194 99C229 136 243 172 243 205C243 256 195 300 143 300C88 300 57 265 57 217Q57 173 94 148Q81 184 92 178C121 147 139 67 116 0Z"/><path fill="url(#core)" d="M150 167C132 201 103 220 103 251A46 46 0 0 0 195 251C195 219 166 194 150 167Z"/></g>',
+  Air: `<g transform="translate(4 4) scale(.18667)">${airDash()}</g>`,
+  Steam: '<g transform="translate(5.91 7.13) scale(.17391)"><path fill="url(#puff)" d="M138 296L115 190C76 209 49 162 73 140C23 134 22 65 79 64C52 35 92 -16 137 21C162 -20 251 7 221 65C261 57 285 108 239 133C274 173 221 211 187 188L169 296Q155 304 138 296Z"/><path stroke="#5484c6" stroke-width="4.5" stroke-linecap="round" opacity=".72" d="M153 77V210M113 106L134 183M194 106L173 183M115 190L111 167M187 188L191 166"/><ellipse cx="101" cy="36" rx="18" ry="9" transform="rotate(-23 101 36)" fill="white" opacity=".8"/></g>',
+  Lava: '<g transform="translate(4 5.7) scale(.17949)"><path fill="url(#magma)" d="M0 34C55 15 93 81 122 129C147 166 178 155 213 183C239 202 276 177 295 219C320 272 259 270 213 247Q192 236 200 260C207 285 169 262 136 208C90 137 57 74 0 34Z"/><path fill="#ffea93" opacity=".65" d="M174 194Q199 196 218 211Q223 219 214 217Q194 204 174 194"/></g>',
+  Sun: '<g transform="translate(4 4) scale(.18667)"><g stroke="#ffb12d" stroke-width="6" stroke-linecap="round"><path d="M150 4V32M150 268V296M4 150H32M268 150H296"/><path d="M150 4V32M150 268V296M4 150H32M268 150H296" transform="rotate(22.5 150 150)"/><path d="M150 4V32M150 268V296M4 150H32M268 150H296" transform="rotate(45 150 150)"/><path d="M150 4V32M150 268V296M4 150H32M268 150H296" transform="rotate(67.5 150 150)"/></g><circle cx="150" cy="150" r="105" fill="url(#core)"/></g>'
 };
 
 const DEFS = `<defs>
-<linearGradient id="elit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
-<radialGradient id="espec" cx=".3" cy=".2" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<radialGradient id="efire" cx="50%" cy="82%" r="78%"><stop stop-color="#fff993"/><stop offset=".36" stop-color="#ffbd11"/><stop offset=".62" stop-color="#ff6515"/><stop offset=".83" stop-color="#f72c0b"/><stop offset="1" stop-color="#b01a06"/></radialGradient>
-<radialGradient id="egold" cy="88%" r="75%"><stop stop-color="#fff"/><stop offset=".28" stop-color="#fffca1"/><stop offset=".67" stop-color="#ffdc27"/><stop offset="1" stop-color="#ff9d19"/></radialGradient>
-<linearGradient id="egl" x2=".35" y2="1"><stop stop-color="#fff" stop-opacity=".94"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<radialGradient id="ewat" cx="34%" cy="31%" r="72%"><stop stop-color="#c4fbff"/><stop offset=".28" stop-color="#60deff"/><stop offset=".6" stop-color="#199fff"/><stop offset=".83" stop-color="#0b63dd"/><stop offset=".95" stop-color="#0a39ac"/><stop offset="1" stop-color="#1588e5"/></radialGradient>
-<radialGradient id="eaq" cx="55%" cy="95%" r="61%"><stop stop-color="#b4ffff"/><stop offset=".36" stop-color="#38ebff" stop-opacity=".85"/><stop offset="1" stop-color="#09baff" stop-opacity="0"/></radialGradient>
-<radialGradient id="esoil" cx="34%" cy="36%" r="72%"><stop stop-color="#eda05d"/><stop offset=".45" stop-color="#bb6b36"/><stop offset=".8" stop-color="#8a4324"/><stop offset="1" stop-color="#4c2317"/></radialGradient>
-<radialGradient id="egrass" cx="37%" cy="27%" r="73%"><stop stop-color="#d6fb5c"/><stop offset=".3" stop-color="#a0e73a"/><stop offset=".61" stop-color="#5cc322"/><stop offset=".87" stop-color="#29921c"/><stop offset="1" stop-color="#11681e"/></radialGradient>
-<linearGradient id="eleaf" x2=".6" y2="1"><stop stop-color="#c9f63c"/><stop offset=".6" stop-color="#57bb1b"/><stop offset="1" stop-color="#248621"/></linearGradient>
-<radialGradient id="erock" x2=".25" y2="1"><stop stop-color="#ffd08a"/><stop offset=".4" stop-color="#da8c4a"/><stop offset="1" stop-color="#934526"/></radialGradient>
-<radialGradient id="esh"><stop stop-color="#30233c" stop-opacity=".34"/><stop offset="1" stop-color="#30233c" stop-opacity="0"/></radialGradient>
-<g id="epeb"><path fill="#572513" opacity=".6" d="M-7 2Q-6-4 0-4T7 3Q1 8-7 2"/><path fill="url(#erock)" d="M-7 0Q-4-6 1-5Q7-4 7 1Q1 6-7 0"/></g>
+<radialGradient id="sea" cx="35%" cy="42%" r="65%"><stop stop-color="#a6e6ff"/><stop offset=".42" stop-color="#68b9fa"/><stop offset=".85" stop-color="#3187e9"/><stop offset="1" stop-color="#1465d3"/></radialGradient>
+<radialGradient id="hot" cx="35%" cy="37%" r="63%"><stop stop-color="#ffb449"/><stop offset=".45" stop-color="#ff7829"/><stop offset=".84" stop-color="#f84318"/><stop offset="1" stop-color="#e8220e"/></radialGradient>
+<radialGradient id="core" cx="38%" cy="30%" r="76%"><stop stop-color="#fff9b8"/><stop offset=".54" stop-color="#ffda67"/><stop offset="1" stop-color="#ffa521"/></radialGradient>
+<radialGradient id="turf" cx="35%" cy="19%" r="85%"><stop stop-color="#bcf767"/><stop offset=".42" stop-color="#7bdd3f"/><stop offset=".82" stop-color="#38b53a"/><stop offset="1" stop-color="#20903e"/></radialGradient>
+<radialGradient id="dirt" cx="22%" cy="10%" r="82%"><stop stop-color="#ed9f51"/><stop offset=".52" stop-color="#b55f2c"/><stop offset="1" stop-color="#64301b"/></radialGradient>
+<linearGradient id="wind" x2=".12" y2="1"><stop stop-color="#e1faff"/><stop offset=".45" stop-color="#9ee1ff"/><stop offset="1" stop-color="#579cef"/></linearGradient>
+<radialGradient id="puff" cx="34%" cy="22%" r="81%"><stop stop-color="#fff"/><stop offset=".45" stop-color="#e3f4ff"/><stop offset=".84" stop-color="#a1c9f6"/><stop offset="1" stop-color="#6696de"/></radialGradient>
+<linearGradient id="magma" x1=".3" y1=".7" x2=".72" y2=".3"><stop stop-color="#d92511"/><stop offset=".34" stop-color="#ff5e18"/><stop offset=".53" stop-color="#ffad39"/><stop offset=".8" stop-color="#ff6922"/><stop offset="1" stop-color="#c81e10"/></linearGradient>
 </defs>`;
 
 const BUILDER = `
@@ -263,7 +273,7 @@ document.body.append(svg)})();`;
   }
   await Promise.all(Array.from({ length: CONC }, worker));
 
-  const js = '// Auto-generated by scripts/gen-icons.js — Little Alchemy icons in a rich 3D emoji style\nconst SYM3D=' + JSON.stringify(out) + ';\nconst SYM_DEFS=' + JSON.stringify(DEFS) + ';' + BUILDER.replace('DEFSJS', 'SYM_DEFS') + '\n';
+  const js = '// Auto-generated by scripts/gen-icons.js — Little Alchemy icons in a vivid, simple 3D logo style\nconst SYM3D=' + JSON.stringify(out) + ';\nconst SYM_DEFS=' + JSON.stringify(DEFS) + ';' + BUILDER.replace('DEFSJS', 'SYM_DEFS') + '\n';
   fs.writeFileSync('icons.js', js);
   report.iconsFileBytes = js.length;
   report.iconsCount = Object.keys(out).length;
