@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T19:45:15.405Z",
+  "generatedAt": "2026-12-26T19:49:25.740Z",
   "gameCount": 591,
   "wikiCount": 593,
   "unmatchedGame": [],
@@ -16,11 +16,11 @@
     }
   ],
   "failed": [],
-  "totalBytes": 2814230,
+  "totalBytes": 2724456,
   "biggest": [
     {
       "key": "Granite",
-      "len": 29141
+      "len": 28958
     },
     {
       "key": "SheetMusic",
@@ -28,37 +28,37 @@
     },
     {
       "key": "Jam",
-      "len": 25720
-    },
-    {
-      "key": "WrappingPaper",
-      "len": 21268
-    },
-    {
-      "key": "Ivy",
-      "len": 19640
-    },
-    {
-      "key": "Web",
-      "len": 19016
+      "len": 25702
     },
     {
       "key": "RollerCoaster",
-      "len": 18310
+      "len": 23805
+    },
+    {
+      "key": "WrappingPaper",
+      "len": 21017
     },
     {
       "key": "Blizzard",
-      "len": 16825
+      "len": 17128
+    },
+    {
+      "key": "Confetti",
+      "len": 16986
+    },
+    {
+      "key": "Rust",
+      "len": 16151
     }
   ],
-  "leanUsed": 114,
-  "iconsFileBytes": 2922966,
+  "leanUsed": 103,
+  "iconsFileBytes": 2829562,
   "iconsCount": 593,
   "iconKeysSample": [
     "Air",
-    "Fire",
-    "Earth",
     "Water",
-    "NinjaTurtle"
+    "KeyboardCat",
+    "Earth",
+    "Doge"
   ]
 }
