@@ -1,4 +1,4 @@
-name: Generate glassy icons
+name: Generate emoji icons
 
 on:
   workflow_dispatch:
@@ -18,11 +18,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install --prefix /tmp/icongen sharp@0.33.5 imagetracerjs@1.2.6
+      - run: npm install --prefix /tmp/icongen sharp@0.33.5
       - run: NODE_PATH=/tmp/icongen/node_modules node scripts/gen-icons.js
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add icons.js icon-report.json
-          git commit -m "Generate glassy 3D icons from Little Alchemy website" || echo "nothing to commit"
+          git commit -m "Generate 3D emoji style icons from Little Alchemy website" || echo "nothing to commit"
           git push
