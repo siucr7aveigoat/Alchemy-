@@ -136,7 +136,7 @@ html.bold,html.bold body{font-weight:700}html.bold body *{font-weight:700!import
 #rask .rb button{position:relative;flex:1;border:0;font-family:inherit;padding:15px 0;border-radius:40px;color:#fff;font-size:19px;font-weight:600;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.4),inset 0 -1.5px 1px rgba(255,255,255,.3),inset 0 0 9px rgba(255,255,255,.14),0 8px 22px rgba(0,0,0,.22)}
 #rask .rno{background:#e0423a}#rask .ryes{background:#4a87e4}#rask .rb button:active{scale:.96}
 html.dark #rask{background:rgba(44,44,58,.82)}
-html.in,html.in body{background:#1d1a4b radial-gradient(circle at 50% 42%,#5b3fb0,#1d1a4b 62%)}#achScrim{position:fixed;inset:0;z-index:2900000;display:none;background:rgba(20,24,44,.28);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%)}html.dark #achScrim{background:rgba(0,0,0,.42)}#achBox{-webkit-backdrop-filter:none;backdrop-filter:none;position:fixed;left:50%;top:50%;translate:-50% -50%;width:min(320px,calc(100vw - 44px));box-sizing:border-box;z-index:3000000;display:none;border-radius:34px;padding:30px 22px 22px;text-align:center;overflow:hidden}html.dark #achBox{background:rgba(44,44,58,.82)}#achBadge{position:relative;width:124px;height:136px;margin:0 auto;display:grid;place-items:center;background:none;box-shadow:none}
+html.in,html.in body{background:#07050f}#achScrim{position:fixed;inset:0;z-index:2900000;display:none;background:rgba(20,24,44,.28);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%)}html.dark #achScrim{background:rgba(0,0,0,.42)}#achBox{-webkit-backdrop-filter:none;backdrop-filter:none;position:fixed;left:50%;top:50%;translate:-50% -50%;width:min(320px,calc(100vw - 44px));box-sizing:border-box;z-index:3000000;display:none;border-radius:34px;padding:30px 22px 22px;text-align:center;overflow:hidden}html.dark #achBox{background:rgba(44,44,58,.82)}#achBadge{position:relative;width:124px;height:136px;margin:0 auto;display:grid;place-items:center;background:none;box-shadow:none}
 .medalWrap{position:relative;width:120px;height:136px;display:grid;place-items:center;transform-origin:50% 11.7%}
 .medalWrap>.medalRing{z-index:0;left:50%;top:50%;width:148px;height:148px;transform:translate(-50%,-50%)}
 .medal{position:absolute;z-index:1;left:50%;top:50%;width:148px;translate:-50% -50%;display:grid;place-items:center;filter:drop-shadow(0 10px 14px rgba(20,20,60,.3))}
@@ -575,14 +575,15 @@ else{
  let tdown=null;
  addEventListener('pointerdown',e=>{
   if(introStarted||e.isPrimary===false)return;
-  tdown={x:e.clientX,y:e.clientY,id:e.pointerId};
+  tdown={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};
   const c=AC();
   if(c&&c.state!=='running'){try{const p=c.resume();if(p&&p.catch)p.catch(()=>{})}catch(err){}}
  },{capture:true});
+ addEventListener('pointermove',e=>{if(tdown&&e.pointerId===tdown.id&&Math.hypot(e.clientX-tdown.x,e.clientY-tdown.y)>12)tdown.moved=true},{capture:true});
  addEventListener('pointerup',e=>{
   if(introStarted||!tdown||e.pointerId!==tdown.id)return;
-  const dx=e.clientX-tdown.x,dy=e.clientY-tdown.y;tdown=null;
-  if(Math.hypot(dx,dy)>12)return;
+  const dx=e.clientX-tdown.x,dy=e.clientY-tdown.y,moved=tdown.moved||Math.hypot(dx,dy)>12;tdown=null;
+  if(moved)return;
   const c=AC();
   if(c&&c.state!=='running'){try{const p=c.resume();if(p&&p.then)p.then(startIntro,startIntro)}catch(err){}setTimeout(startIntro,140);return}
   startIntro();
@@ -615,19 +616,10 @@ function paint(){document.documentElement.classList.toggle('dark',mode=='dark'||
 sys.addEventListener('change',paint);paint();
 theme.querySelector('input').onchange=()=>{mode={light:'dark',dark:'auto',auto:'light'}[mode];save('alchemyplus-theme',mode);paint()};
 const muteBtn=$('mute'),muteCk=muteBtn.querySelector('input');
-const hapLbl=document.createElement('label');hapLbl.textContent='Haptic feedback';hapLbl.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.001;pointer-events:none;z-index:1';
-const hapCk=document.createElement('input');hapCk.type='checkbox';hapCk.setAttribute('switch','');hapCk.id='hapticCk';hapCk.style.cssText='width:2px;height:2px;margin:0;padding:0;appearance:auto;pointer-events:none';
-hapLbl.setAttribute('for','hapticCk');hapLbl.appendChild(hapCk);document.body.appendChild(hapLbl);
-function hapticTick(){try{hapLbl.click()}catch(e){}}
-function haptic(n,gap){let i=0;const step=()=>{hapticTick();i++;if(i<(n||1))setTimeout(step,gap||100)};step()}
-let confettiHapDue=0,confettiHapDone=true;
-function startHapCarrier(){const t0=performance.now();const step=()=>{if(!confettiHapDone&&confettiHapDue&&performance.now()>=confettiHapDue){confettiHapDone=true;confettiHapDue=0;hapticTick()}if(!confettiHapDone&&performance.now()-t0<1000)setTimeout(step,40)};setTimeout(step,40)}
-addEventListener('touchend',startHapCarrier,{capture:true,passive:true});
+function vibratePattern(pattern){try{if(typeof navigator.vibrate==='function')return navigator.vibrate(pattern)}catch(e){}return false}
 function paintMute(){muteBtn.classList.toggle('off',muted);muteCk.checked=muted}
-muteCk.addEventListener('click',()=>{if(muteCk.checked)return;let k=0;const step=()=>{hapticTick();k++;if(k<3)setTimeout(step,90)};setTimeout(step,90)});
 muteCk.onchange=()=>{muted=muteCk.checked;save('alchemyplus-mute',muted);paintMute();
- if(muted){if(navigator.vibrate){try{navigator.vibrate([12,40,12,40,12,40,12])}catch(e){}}}
- else if(navigator.vibrate){try{navigator.vibrate(12)}catch(e){}}
+ vibratePattern(muted?[12,40,12,40,12,40,12]:12);
  const svg=muteBtn.querySelector('svg'),sl=svg.querySelector('.sl');svg.getAnimations().forEach(a=>a.cancel());sl.getAnimations().forEach(a=>a.cancel());
  if(muted){sl.animate([{opacity:0,scale:'.3'},{opacity:1,scale:'1.15',offset:.7},{opacity:1,scale:'1'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});svg.animate([{rotate:'0deg'},{rotate:'-12deg'},{rotate:'8deg'},{rotate:'-4deg'},{rotate:'0deg'}],{duration:340,easing:'ease-out'})}
  else{sl.animate([{opacity:1,scale:'1'},{opacity:0,scale:'.3'}],{duration:200,easing:'ease-in',fill:'forwards'});svg.animate([{rotate:'0deg'},{rotate:'-16deg'},{rotate:'14deg'},{rotate:'-10deg'},{rotate:'7deg'},{rotate:'-4deg'},{rotate:'0deg'}],{duration:620,easing:'ease-out'})}};
@@ -719,11 +711,11 @@ function achShow(a){
  achBadge.animate([{opacity:0},{opacity:1}],{duration:360,delay:440,fill:'backwards'});
  const medal=achBadge.querySelector('.medalWrap');
  medal.animate([{transform:'translateY(-36px) rotate(-7deg) scale(.92)'},{transform:'translateY(2px) rotate(8deg) scale(1.04)',offset:.4},{transform:'translateY(-2px) rotate(-5.5deg) scale(.99)',offset:.56},{transform:'translateY(1px) rotate(3.6deg)',offset:.7},{transform:'translateY(-1px) rotate(-2deg)',offset:.82},{transform:'translateY(0) rotate(1deg)',offset:.93},{transform:'translateY(0) rotate(0deg) scale(1)'}],{duration:1280,delay:460,easing:'cubic-bezier(.22,.75,.3,1)',fill:'backwards'});
- achT=setTimeout(achBurst,820);confettiHapDue=performance.now()+800;confettiHapDone=false;
+ achT=setTimeout(achBurst,820);vibratePattern([0,820,12,35,12,35,20]);
 }
 function achClose(){
  if(closingAchievement||achBox.style.display!=='block')return;
- closingAchievement=true;clearTimeout(achT);clearTimeout(achC);
+ closingAchievement=true;clearTimeout(achT);clearTimeout(achC);vibratePattern(0);
  const exit={duration:220,easing:'ease-out',fill:'forwards'};
  for(const el of [achBox,achScrim,achConf]){
   el.getAnimations().forEach(a=>a.pause());
