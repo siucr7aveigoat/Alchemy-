@@ -72,9 +72,9 @@ html.dark .achCard{background:#1f1f28}
 .achCardBadge{position:relative;width:58px;height:58px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 22%,rgba(255,255,255,.95),rgba(230,236,255,.6) 45%,rgba(122,92,240,.35) 100%);box-shadow:inset 0 2px 3px rgba(255,255,255,.9),inset 0 -4px 10px rgba(122,92,240,.35),0 8px 20px rgba(93,62,190,.25)}
 html.dark .achCardBadge{background:radial-gradient(circle at 35% 22%,#3b3b4c,#232330 60%,#2c2444 100%);box-shadow:inset 0 2px 3px rgba(255,255,255,.22),0 8px 20px rgba(0,0,0,.4)}
 .achCardBadge svg{position:relative;z-index:1;width:46px;height:auto;display:block;filter:drop-shadow(0 3px 4px rgba(20,20,50,.28))}
-.medalRing{position:absolute;box-sizing:border-box;border:1.7px solid rgba(122,92,240,.62);border-radius:50%;box-shadow:0 0 0 3px rgba(122,92,240,.1),inset 0 1px 2px rgba(255,255,255,.78);pointer-events:none}
+.medalRing{position:absolute;box-sizing:border-box;border:2.4px solid rgba(122,92,240,.62);border-radius:50%;box-shadow:0 0 0 3px rgba(122,92,240,.1),inset 0 1px 2px rgba(255,255,255,.78);pointer-events:none}
 html.dark .medalRing{border-color:rgba(182,163,255,.72);box-shadow:0 0 0 3px rgba(182,163,255,.12),inset 0 1px 2px rgba(255,255,255,.22)}
-.achCardBadge>.medalRing{z-index:0;width:40px;height:40px;left:50%;top:59%;opacity:0;transform:translate(-50%,-50%) scale(.72);transition:opacity .25s,transform .35s cubic-bezier(.22,1,.36,1)}
+.achCardBadge>.medalRing{z-index:0;width:66px;height:66px;left:50%;top:50%;opacity:0;transform:translate(-50%,-50%) scale(.72);transition:opacity .25s,transform .35s cubic-bezier(.22,1,.36,1)}
 .achCard.on .achCardBadge>.medalRing{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .achCardBadge.lock{background:linear-gradient(160deg,#e7eaf1,#cdd2df)}
 html.dark .achCardBadge.lock{background:linear-gradient(160deg,#33343f,#24252e)}
@@ -136,7 +136,7 @@ html.bold,html.bold body{font-weight:700}html.bold body *{font-weight:700!import
 html.dark #rask{background:rgba(44,44,58,.82)}
 html.in,html.in body{background:#1d1a4b radial-gradient(circle at 50% 42%,#5b3fb0,#1d1a4b 62%)}#achScrim{position:fixed;inset:0;z-index:2900000;display:none;background:rgba(20,24,44,.28);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%)}html.dark #achScrim{background:rgba(0,0,0,.42)}#achBox{-webkit-backdrop-filter:none;backdrop-filter:none;position:fixed;left:50%;top:50%;translate:-50% -50%;width:min(320px,calc(100vw - 44px));box-sizing:border-box;z-index:3000000;display:none;border-radius:34px;padding:30px 22px 22px;text-align:center;overflow:hidden}html.dark #achBox{background:rgba(44,44,58,.82)}#achBadge{position:relative;width:124px;height:136px;margin:0 auto;display:grid;place-items:center;background:none;box-shadow:none}
 .medalWrap{position:relative;width:120px;height:136px;display:grid;place-items:center}
-.medalWrap>.medalRing{z-index:0;left:16px;top:36px;width:88px;height:88px}
+.medalWrap>.medalRing{z-index:0;left:50%;top:50%;width:148px;height:148px;transform:translate(-50%,-50%)}
 .medal{position:relative;z-index:1;width:104px;display:grid;place-items:center;transform-origin:50% 8%;filter:drop-shadow(0 10px 14px rgba(20,20,60,.3))}
 .medal svg{width:100%;height:auto;display:block}
 
