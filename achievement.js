@@ -599,16 +599,19 @@ const badgeTracks=new Map(badgeScores.map(([name,...score])=>[name,score.map(tra
 
 // A continuous inverse displacement field: interpolate offsets, never cut or
 // composite sections of the picture. Zero displacement restores the source.
-function badgeWarp(ctx,tracks){
+function badgeWarp(ctx,tracks,name){
  const size=ctx.canvas.width, scale=size/64, cells=24, stride=cells+1;
  const source=ctx.getImageData(0,0,size,size),frame=ctx.createImageData(size,size);
  const src=source.data,dst=frame.data,dx=new Float32Array(stride*stride),dy=dx.slice();
  const {sin,cos,exp,PI}=Math;
+ let hash=0;for(const ch of name)hash=(hash*31+ch.charCodeAt(0))%997;
+ const A=1.05+(hash%7)*.11,freq=1.7+(hash%5)*.18,ph=hash*.013;
  return (p,e)=>{
   const t=p*PI*2;
   for(let j=0,k=0;j<=cells;j++)for(let i=0;i<=cells;i++,k++){
    const x=i*64/cells,y=j*64/cells,X=x-32,Y=y-32,h=(58-y)/54;
-   let u=0,v=0;
+   const sway=Math.sin(Math.PI*p),amb=A*sway;
+   let u=amb*Math.sin(y*.16+t*freq+ph),v=amb*.8*Math.cos(x*.15-t*freq+ph);
    function local(a,b,r,tx,ty){const g=exp(-((x-a)**2+(y-b)**2)/(r*r));u+=tx*g;v+=ty*g}
    function turn(a,b,angle){const c=cos(angle)-1,s=sin(angle);u+=(x-a)*c+(y-b)*s;v+=(y-b)*c-(x-a)*s}
    for(const [op,a,b,n] of tracks){
@@ -675,6 +678,8 @@ function badgeWarp(ctx,tracks){
     case 'shake':u+=2*w;v+=1.4*cos(t*(a+1));break;
     case 'beat':u-=X*.13*Math.max(0,w);v-=Y*.16*Math.max(0,w);break;
     case 'compress':u+=X*.18*(1+w);v-=Y*.1*w;break;
+    case 'spin':turn(32,32,a*.6*Math.sin(t));break;
+    case 'flip':u+=X*(Math.cos(t*a)-1);break;
     case 'page':u+=X*.28*sin(t*a+x*.1);v+=4*cos(t*a+x*.09);break;
     case 'divide':u+=X*.3*w;v+=Y*.29*cos(t*a+x*.19);break;
     case 'curl':case 'vortex':case 'swirl':case 'stir':turn(32,32,(op==='vortex'?1.5:.55)*sin(t*a+Math.hypot(X,Y)*.08));break;
@@ -699,137 +704,6 @@ function badgeWarp(ctx,tracks){
 }
 
 
-const badgeColors={ice:'#bff6ff',white:'#fff',blue:'#42afff',mint:'#50ffcf',gold:'#ffdc53',amber:'#ff8b23',rust:'#a15934',red:'#ff4642',lime:'#a9ef42',grey:'#747084',violet:'#ac72ff',pink:'#ff70bf'};
-function badgePaint(c,tracks,p,e,original){
- const {cos,sin,PI,sqrt}=Math,t=p*2*PI;
- const color=k=>badgeColors[k]||k;
- function dot(x,y,r,col,h=r){c.fillStyle=color(col);c.beginPath();c.ellipse(x,y,r,h,0,0,2*PI);c.fill()}
- function line(points,col,w=1.5){c.strokeStyle=color(col);c.lineWidth=w;c.beginPath();for(const [x,y] of points)c.lineTo(x,y);c.stroke()}
- function ring(x,y,r,col,h=r){c.beginPath();c.ellipse(x,y,r,h,0,0,2*PI);c.strokeStyle=color(col);c.stroke()}
- function glow(x,y,r,col){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color(col));g.addColorStop(1,color(col)+'00');dot(x,y,r,g)}
- function particles(n,speed,draw){for(let i=0;i<n;i++){
-  const q=(p*speed+i*.618)%1,seed=(i*.731+.37)%1;c.save();c.globalAlpha*=sin(PI*q);draw(q,seed,i);c.restore();
- }}
- function hand(x,y,angle,len,col,w){line([[x,y],[x+len*sin(angle),y-len*cos(angle)]],col,w)}
- function sheen(col,cycles,scan){c.globalCompositeOperation='source-atop';const s=(p*cycles%1)*100-18;
- const g=scan?c.createLinearGradient(0,s-6,0,s+6):c.createLinearGradient(s-8,0,s+9,5);
- g.addColorStop(0,color(col)+'00');g.addColorStop(.5,color(col));g.addColorStop(1,color(col)+'00');c.fillStyle=g;c.fillRect(0,0,64,64)}
- c.lineJoin=c.lineCap='round';
- for(const [op,a,b,d] of tracks){
-  c.save();c.globalAlpha=e;
-  switch(op){
-  case 'spin':case 'flip':case 'fade':{
-   c.clearRect(-10,-10,84,84);c.translate(32,32);
-   if(op==='spin')c.rotate(t*a);
-   if(op==='flip')c.scale(1,cos(t*a));
-   c.globalAlpha=op==='fade'?1-e*(.55+.35*sin(t*a)):1;
-   c.drawImage(original,-32,-32,64,64);break}
-  case 'vapor':{
-   // Expanding, overlapping eddies fed by a narrow jet at the base.
-   for(let i=0;i<24;i++){
-    const q=(p*2+i/24)%1,r=3+11*q,y=57-q*58,x=32+q*(10*sin(9*q-t*2)+7*cos(i*2.4));
-    c.globalAlpha=e*sin(PI*q)*.75;
-    const g=c.createRadialGradient(x-2,y-2,0,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.56,'#e5f7ffcd');g.addColorStop(1,'#b9dfff00');dot(x,y,r,g);
-   } break}
-  case 'surf':{
-   for(let j=0;j<3;j++){
-    const points=[];
-    for(let x=6;x<=58;x++)points.push([x,23+j*9+(4-j*.6)*sin(.24*x+(j%2?1:-1)*2*t+j)+1.5*cos(.42*x-t)]);
-    c.globalAlpha=e*.83;c.beginPath();for(const [x,y] of points)c.lineTo(x,y);
-    c.lineTo(58,47);c.quadraticCurveTo(32,57,6,47);c.closePath();
-    const g=c.createLinearGradient(0,20+j*9,0,54);g.addColorStop(0,['#78e8ff','#30bdfd','#178ced'][j]);g.addColorStop(1,'#1759bd');c.fillStyle=g;c.fill();
-    line(points,'#e2fbff',1.6);
-   }break}
-  case 'droplet':{
-   const q=(p*2)%1,y=7+49*q*q;
-   c.globalAlpha=e*sin(PI*q);dot(32,y,3+q*4,'blue',7);dot(30,y,1.4,'white',3);
-   ring(32,56,2+q*19,'ice',q*5);break}
-  case 'molten':{
-   const volcano=tracks.length>1;
-   for(let j=0;j<3;j++){
-    const q=(p*1.7+j/3)%1,pts=[];
-    for(let i=0;i<=18;i++){
-     const z=Math.max(0,q-.26+i*.26/18);
-     pts.push(volcano?[32+(j-1)*z*18+sin(z*11),22+z*31]:[6+51*z,12+37*z+3*sin(z*6-1)+j*2]);
-    }
-    c.globalAlpha=e*sin(q*PI);line(pts,'#f34910',6);line(pts,'#ffbc36',4);line(pts,'#fff38a',1.6);
-    const [x,y]=pts[18];dot(x,y,3,'amber',4);glow(x,y,8,'gold');
-   }break}
-  case 'sweep':sheen(a,b,false);break;
-  case 'scan':sheen(a,2,true);break;
-  case 'shadow':c.globalCompositeOperation='source-atop';dot(-8+p*80,30,26,'#241845');break;
-  case 'dawn':glow(32,52-35*p,31,a);break;
-  case 'flash':case 'blink':case 'glow':case 'flare':case 'glint':case 'ember':{
-   const col=d||'white',f=.55+.45*sin(t*(op==='flash'?6:op==='blink'?4:2)+a);
-   c.globalAlpha*=f;glow(a,b,op==='glow'?24:14,col);
-   if(op==='flare'||op==='glint')for(let j=0;j<8;j++)hand(a,b,j*PI/4+t/2,(j%2?6:11)*f,col,1.8);
-   if(op==='ember')particles(10,2,(q,z)=>dot(a+16*(z-.5)+2*sin(7*q),b-28*q,1.6-q,z>.5?'gold':'amber'));
-   break}
-  case 'beam':case 'jet':{
-   c.translate(a,b);c.rotate(op==='beam'?1.3*sin(t):b>40?PI/2:-.35+.23*sin(t*3));
-   if(op==='beam'){c.beginPath();c.moveTo(0,0);c.lineTo(34,-14);c.lineTo(34,14);c.closePath();c.globalAlpha*=.55;c.fillStyle=color(d);c.fill()}
-   else particles(22,4,(q,z)=>dot(q*27,(z-.5)*q*16+q*q*4,3-q,d));break}
-  case 'fog':case 'plume':particles(13,1.5,(q,z)=>{
-   c.globalAlpha*=.68;
-   if(op==='fog')glow(5+54*q,30+19*z+3*sin(t+z*5),14,a);
-   else glow(a+6*sin(q*6+z*2),b-q*31,4+q*11,d);
-  });break;
-  case 'veil':case 'strings':for(let j=0;j<6;j++){
-   const pts=[];for(let i=0;i<=40;i++)pts.push(op==='strings'?[18+j*5+sin(i*PI/40)*2*sin(t*a+j),12+i]:[12+i,19+j*4+6*sin(t*b+i*.15+j*.4)]);
-   c.globalAlpha=e*(op==='strings'?.8:.4);line(pts,op==='strings'?'gold':a,op==='strings'?1:4);
-  }break;
-  case 'hands':hand(a,b,t*d,16,'grey',2);hand(a,b,t*d/12+1,10,'grey',3);dot(a,b,2,'gold');break;
-  case 'rotor':for(let i=0;i<3;i++)hand(a,b,t*d+i*2*PI/3,15,'ice',3);dot(a,b,2,'grey');break;
-  case 'wheels':for(const x of [18,46])for(let j=0;j<5;j++)hand(x,44,t*a+j*2*PI/5,6,'grey',1.3);break;
-  case 'lights':for(let i=0;i<a*2;i++){c.globalAlpha=e*(.5+.5*sin(i*2+t));glow(19+i%3*13,23+Math.floor(i/3)*6,5,'gold')}break;
-  case 'orbit':{const x=32+29*cos(t*b),y=32+12*sin(t*b);c.rotate(0);ring(32,32,29,a,12);dot(x,y,3,a);glow(x,y,7,a);break}
-  case 'ring':case 'echo':case 'halo':case 'ripple':particles(op==='echo'?4:2,1,(q)=>{
-   if(op==='echo'){c.beginPath();c.arc(a,b,4+18*q,-1,1);c.strokeStyle=color(d);c.stroke()}
-   else ring(a,b,2+q*22,d||'ice',op==='ripple'?2+5*q:2+q*22);
-  });break;
-  case 'shock':ring(32,32,32*(p*a%1),'white');break;
-  case 'rain':case 'snow':{
-   const snow=op==='snow';particles(snow?a:b,snow?1:3,(q,z,i)=>{
-    const x=7+48*z+(snow?3*sin(t+q*7):0)-(snow?b:d)*(q-.5),y=q*58;
-    if(snow)dot(x,y,1+z,'white');else line([[x,y],[x-d*.23,y+5]],a==='mix'?['pink','gold','mint','blue'][i%4]:a,2);
-   });break}
-  case 'dew':case 'drip':case 'fall':case 'coins':{
-   const q=p*2%1,x=a,y=b+(op==='dew'?8:26)*q*q;
-   c.globalAlpha*=sin(PI*q);dot(x,y,op==='coins'?4:3,d||(op==='dew'?'ice':'gold'),op==='drip'?5:3);dot(x-1,y-1,1,'white');break}
-  case 'bubble':case 'foam':case 'fizz':particles(op==='bubble'?4:16,2,(q,z)=>{
-   const foam=op==='foam',x=a+(z-.5)*(foam?27:15)+sin(7*q)*2,y=b-q*(foam?6:26);
-   ring(x,y,(op==='bubble'?4:2)*sqrt(q)+1,d||'white');dot(x-1,y-1,.8,'white');
-  });break;
-  case 'streak':particles(4,3,(q,z)=>line([[a-10+38*q,b+10*z],[a+5+38*q,b+10*z]],d));break;
-  case 'hearts':case 'notes':case 'leaves':particles(4,1,(q,z)=>{
-   const x=a+22*(z-.5)+3*sin(q*7),y=b+(op==='leaves'?26:-26)*q;
-   if(op==='leaves'){c.translate(x,y);c.rotate(q*6);dot(0,0,4,'#60c349',1.7)}
-   if(op==='notes'){dot(x,y,3,'violet',2);line([[x+2,y],[x+2,y-9],[x+6,y-7]],'violet',2)}
-   if(op==='hearts'){dot(x-2,y,2.5,'pink');dot(x+2,y,2.5,'pink');line([[x-3,y],[x,y+4],[x+3,y]],'pink',3)}
-  });break;
-  case 'bloom':for(let j=0;j<7;j++){const angle=j*PI*2/7+t/6;dot(a+8*e*cos(angle),b+8*e*sin(angle),4*e,d)}dot(a,b,4,'gold');break;
-  case 'bolt':case 'crack':{
-   const pts=[];for(let j=0;j<=9;j++)pts.push([(b?a:32)+6*sin(j*9+(b?Math.floor(p*12):0)),(b||32)-21+j*5]);
-   if(!b)c.setLineDash([48*p,100]);line(pts,b?d:a,2.6);if(b)line(pts,'white',1);break}
-  case 'pulse':line([[6,33],[21,33],[26,26],[31,44],[36,17],[40,33],[58,33]],a,2);glow(7+50*(p*2%1),32,7,a);break;
-  case 'draw':case 'spiral':case 'arc':{
-   const arc=op==='arc';for(let j=0;j<(arc?6:1);j++){
-    const pts=[];for(let i=0;i<=Math.min(1,p*1.55)*90;i++){
-     const u=i/90,r=a-j*2;pts.push(arc?[32-r*cos(u*PI),42-r*sin(u*PI)]:op==='draw'?[10+44*u,34+7*sin(u*b*6)]:[32+u*23*cos(16*u+t),32+u*23*sin(16*u+t)]);
-    }line(pts,arc?['red','amber','gold','mint','blue','violet'][j]:a,2.2);
-   }break}
-  case 'sizzle':particles(12,a,(q,z)=>dot(13+38*z,35-9*q,1.5-q,'gold'));break;
-  case 'blast':case 'sparks':case 'spray':case 'chips':case 'dirt':case 'crumbs':case 'dust':case 'splash':case 'fountain':{
-   const radial=op==='blast'||op==='sparks',dust=op==='dust',fountain=op==='fountain';
-   particles(radial?22:16,op==='blast'?1:2,(q,z,i)=>{
-    const x=a+q*(radial?26*cos(i*2.4):38*(z-.5)),y=b+(radial?25*q*sin(i*2.4):dust?-22*q:-(fountain?110:52)*q*(1-q)+6*q);
-    const col=d==='mix'||op==='blast'?['gold','pink','blue','mint'][i%4]:d||({dirt:'rust',chips:'amber',crumbs:'gold'}[op]||'ice');
-    dot(x,y,1.1+z,col,radial?1.3:2);
-   });break}
-  }
-  c.restore();
- }
-}
 
 function achArt(name){
  const key=name.replace(/ /g,''),tracks=badgeTracks.get(key),raw=SYM3D[key];
@@ -847,9 +721,7 @@ function achArt(name){
   const ctx=canvas.getContext('2d'),src=base.getContext('2d',{willReadFrequently:true});
   const pad=raster?size/16:0;
   src.drawImage(picture,pad,pad,size-2*pad,size-2*pad);
-  const original=document.createElement('canvas');original.width=original.height=size;
-  original.getContext('2d').drawImage(base,0,0);
-  const warp=badgeWarp(src,tracks);
+  const warp=badgeWarp(src,tracks,name);
   ctx.scale(size/64,size/64);
   function frame(now){
    if(stopped||!box.isConnected)return;
@@ -857,7 +729,7 @@ function achArt(name){
    if(f===1){box.innerHTML=ico(name,56);return}
    const p=f*f*(3-2*f),e=Math.min(1,Math.sin(f*Math.PI)*1.6);
    warp(p,e);ctx.clearRect(0,0,64,64);ctx.save();ctx.translate(64/9,64/9);ctx.scale(7/9,7/9);
-   ctx.drawImage(base,0,0,64,64);badgePaint(ctx,tracks,p,e,original);ctx.restore();
+   ctx.drawImage(base,0,0,64,64);ctx.restore();
    if(!canvas.parentNode)box.replaceChildren(canvas);
    raf=requestAnimationFrame(frame);
   }
