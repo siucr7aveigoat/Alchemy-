@@ -19,7 +19,9 @@
 // Engine, so it does nothing when the game is opened in a plain browser.
 
 export const HAPTICS = {
-  achArrow: { events: [{ intensity: 0.55, sharpness: 0.65, time: 0, type: 'transient' }] }
+  achArrow: { events: [{ intensity: 0.55, sharpness: 0.65, time: 0, type: 'transient' }] },
+
+  letterTick: { events: [{ intensity: 0.35, sharpness: 0.6, time: 0, type: 'transient' }] }
 };
 
 const channel =

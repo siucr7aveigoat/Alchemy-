@@ -1,14 +1,15 @@
 <!doctype html>
-<html lang="en" class="in">
+<html lang="en" class="in" style="background:#182a56">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Alchemy+</title>
-<meta name="theme-color" content="#07050f" id="tc">
+<meta name="theme-color" content="#182a56" id="tc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alchemy+">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;min-height:100%;height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:none;background:#f3f5fa;font-family:-apple-system,system-ui,sans-serif;color:#1c1c1e}
 body{position:relative;display:flex;min-height:100vh;min-height:100dvh}
@@ -18,8 +19,7 @@ body{position:relative;display:flex;min-height:100vh;min-height:100dvh}
 #az #hx{position:absolute;left:0;top:0;margin:0;opacity:0;transform-origin:0 0;touch-action:none}#az .off{opacity:.3}#az .sel{color:transparent}
 .glass{background:linear-gradient(135deg,rgba(255,255,255,.8),rgba(237,242,255,.42));-webkit-backdrop-filter:blur(20px) saturate(180%) brightness(1.12);backdrop-filter:blur(20px) saturate(180%) brightness(1.12);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -5px 12px rgba(119,137,193,.18),0 10px 30px rgba(20,30,60,.2)}
 #bub{position:absolute;left:0;width:30px;height:30px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;letter-spacing:.01em;color:#27345c;pointer-events:none;overflow:hidden;opacity:.72;transform:scale(1);transition:top .2s cubic-bezier(.22,1,.36,1),transform .18s cubic-bezier(.22,1,.36,1),opacity .18s ease;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.97),rgba(255,255,255,.55) 30%,rgba(207,222,255,.46) 68%,rgba(255,255,255,.78));-webkit-backdrop-filter:blur(18px) saturate(190%) brightness(1.1);backdrop-filter:blur(18px) saturate(190%) brightness(1.1);border:0;box-shadow:inset 0 1px 3px rgba(255,255,255,.55),inset -2px -3px 7px rgba(126,142,201,.2),0 4px 12px rgba(30,40,90,.19)}
-#bub::after{content:'';position:absolute;inset:2px 5px 53% 5px;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,0));pointer-events:none}
-#az.is-dragging #bub{opacity:1;transform:scale(1.22);animation:liquid-pop .34s cubic-bezier(.22,1,.36,1)}
+#az.is-dragging #bub{opacity:1;transform:scale(1.22);transition:none;animation:liquid-pop .34s cubic-bezier(.22,1,.36,1)}
 @keyframes liquid-pop{0%{transform:scale(1)}35%{transform:scaleX(.91) scaleY(1.18)}68%{transform:scaleX(1.29) scaleY(.94)}100%{transform:scale(1.22)}}
 #pop{position:fixed;z-index:1000000;border-radius:26px;padding:12px 14px;max-height:52vh;overflow-y:auto;touch-action:pan-y;text-align:center}
 #pop h3{margin:0 0 4px;font-size:16px}#pop p{margin:4px 0;font-size:13px}
@@ -34,7 +34,7 @@ body{position:relative;display:flex;min-height:100vh;min-height:100dvh}
 @keyframes element-name-marquee{0%,10%{transform:translateX(0)}80%,92%{transform:translateX(var(--name-end))}100%{transform:translateX(0)}}
 .el svg{pointer-events:none;filter:drop-shadow(0 4px 3px rgba(20,30,60,.2))}.placed{position:fixed;touch-action:none}
 #toast{position:fixed;top:calc(env(safe-area-inset-top) + 15px);left:72px;max-width:calc(100vw - 86px);box-sizing:border-box;opacity:0;pointer-events:none;background:#3b2a78;color:#fff;border-radius:20px;padding:8px 16px;font-weight:700;z-index:999999}
-#intro{position:fixed;left:0;right:0;top:0;bottom:0;width:auto;height:auto;box-sizing:border-box;padding-bottom:24vh;z-index:2000000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;overflow:hidden;background:#1d1a4b radial-gradient(circle at 50% 42%,#5b3fb0,#1d1a4b 62%)}html.in,html.in body{background:#07050f}html.in.wait,html.in.wait body{background:#07050f}html.in #side,html.in #az,html.in #space,html.in #gear{visibility:hidden}#intro.go{box-shadow:0 400px 0 0 #1d1a4b}#intro:not(.go){background:#080616 radial-gradient(circle at 50% 42%,#2a2060,#07050f 68%);box-shadow:0 400px 0 0 #07050f}
+#intro{position:fixed;left:0;right:0;top:0;bottom:0;width:auto;height:auto;box-sizing:border-box;padding-bottom:24vh;z-index:2000000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;overflow:hidden;background:#1d1a4b radial-gradient(circle at 50% 42%,#5b3fb0,#1d1a4b 62%)}html.in,html.in body{background:#182a56}html.in.wait,html.in.wait body{background:#182a56}html.in #side,html.in #az,html.in #space,html.in #gear{visibility:hidden}#intro.go{box-shadow:0 400px 0 0 #1d1a4b}#intro:not(.go){background:#101d40 radial-gradient(circle at 50% 42%,#3d5cc0,#182a56 70%);box-shadow:0 400px 0 0 #182a56}
 #hero{position:relative;width:168px;height:168px;display:grid;place-items:center}#aura{position:absolute;left:50%;top:50%;width:640px;height:640px;translate:-50% -50%;pointer-events:none;opacity:0}#halo{position:absolute;left:50%;top:50%;width:368px;height:368px;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(186,166,255,.62) 0%,rgba(160,134,255,.52) 28%,rgba(128,98,242,.34) 46%,rgba(102,74,203,.16) 62%,rgba(93,66,180,0) 78%);filter:blur(6px);pointer-events:none;opacity:0}.fig{position:absolute;translate:-50% -50%;color:#efe9ff}#logo{position:relative;width:168px;height:168px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.16),0 18px 46px rgba(0,0,0,.45);opacity:0}#intro h1{position:relative;margin:0;color:#fff;font-size:34px;opacity:0}
 #play{position:absolute;left:0;right:0;margin:auto;width:max-content;bottom:calc(env(safe-area-inset-bottom) + 40px);padding:17px 96px;border-radius:40px;color:#fff;font-size:21px;font-weight:600;background:#4a87e4;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.4),inset 0 -1.5px 1px rgba(255,255,255,.3),inset 0 0 9px rgba(255,255,255,.14),0 8px 22px rgba(0,0,0,.28);opacity:0;pointer-events:none}#intro.go #play{pointer-events:auto}#tapstart{margin:0;position:absolute;left:50%;top:50%;translate:-50% -50%;color:#fff;font-size:23px;font-weight:700;letter-spacing:.01em;text-align:center;text-shadow:0 0 12px rgba(255,255,255,.95),0 0 30px rgba(180,160,255,.75);animation:tsPulse 1.6s ease-in-out infinite}@keyframes tsPulse{0%,100%{opacity:.55}50%{opacity:1}}#intro.go #tapstart{display:none}#play:active{scale:.96}
 #play input{position:absolute;opacity:0;width:1px;height:1px}
@@ -137,7 +137,7 @@ html.bold,html.bold body{font-weight:700}html.bold body *{font-weight:700!import
 #rask .rb button{position:relative;flex:1;border:0;font-family:inherit;padding:15px 0;border-radius:40px;color:#fff;font-size:19px;font-weight:600;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.4),inset 0 -1.5px 1px rgba(255,255,255,.3),inset 0 0 9px rgba(255,255,255,.14),0 8px 22px rgba(0,0,0,.22)}
 #rask .rno{background:#e0423a}#rask .ryes{background:#4a87e4}#rask .rb button:active{scale:.96}
 html.dark #rask{background:rgba(44,44,58,.82)}
-html.in,html.in body{background:#07050f}#achScrim{position:fixed;inset:0;z-index:2900000;display:none;background:rgba(20,24,44,.28);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%)}html.dark #achScrim{background:rgba(0,0,0,.42)}#achBox{-webkit-backdrop-filter:none;backdrop-filter:none;position:fixed;left:50%;top:50%;translate:-50% -50%;width:min(320px,calc(100vw - 44px));box-sizing:border-box;z-index:3000000;display:none;border-radius:34px;padding:30px 22px 22px;text-align:center;overflow:hidden}html.dark #achBox{background:rgba(44,44,58,.82)}#achBadge{position:relative;width:124px;height:136px;margin:0 auto;display:grid;place-items:center;background:none;box-shadow:none}
+html.in,html.in body{background:#182a56}#achScrim{position:fixed;inset:0;z-index:2900000;display:none;background:rgba(20,24,44,.28);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%)}html.dark #achScrim{background:rgba(0,0,0,.42)}#achBox{-webkit-backdrop-filter:none;backdrop-filter:none;position:fixed;left:50%;top:50%;translate:-50% -50%;width:min(320px,calc(100vw - 44px));box-sizing:border-box;z-index:3000000;display:none;border-radius:34px;padding:30px 22px 22px;text-align:center;overflow:hidden}html.dark #achBox{background:rgba(44,44,58,.82)}#achBadge{position:relative;width:124px;height:136px;margin:0 auto;display:grid;place-items:center;background:none;box-shadow:none}
 .medalWrap{position:relative;width:120px;height:136px;display:grid;place-items:center;transform-origin:50% 11.7%}
 .medalWrap>.medalRing{z-index:0;left:50%;top:50%;width:148px;height:148px;transform:translate(-50%,-50%)}
 .medal{position:absolute;z-index:1;left:50%;top:50%;width:148px;translate:-50% -50%;display:grid;place-items:center;filter:drop-shadow(0 10px 14px rgba(20,20,60,.3))}.medal.mythic{filter:none;width:134px}
@@ -443,7 +443,7 @@ html.dark #lpop,html.dark #fpop{background:linear-gradient(145deg,#6199ea 0%,#4a
 <script src="items.js"></script>
 <script src="icons.js"></script>
 <script src="lang.js"></script>
-<script type="module">import{haptic as _h}from './src/haptics.js';window.achHaptic=_h;</script>
+<script type="module">import{haptic as _h}from './src/haptics.js';window.achHaptic=_h;window.milqHaptic=_h;</script>
 <script>const REC=REC2;
 const R={},W={};REC.split(';').forEach(r=>{const[o,i]=r.split('='),p=i.split('+');R[[...p].sort().join()]=o;(W[o]=W[o]||[]).push(p)});
 const $=i=>document.getElementById(i),KEY='alchemyplus';
@@ -516,14 +516,18 @@ function paint_labels(){const v=n=>$('showfin').checked||ING.has(n);labels.forEa
 function draw(){$('list').replaceChildren(...[...found].filter(n=>$('showfin').checked||ING.has(n)).sort((a,b)=>a.localeCompare(b)).map(n=>tile(n,true)));fitElementNameMarquees();paint_labels()}
 function place_bub(){bub.style.opacity='';bub.style.top=(at_+.5)*az.clientHeight/26-15+'px';bub.textContent=ABC[at_];if(!sliding)aim(az.clientWidth/2)}
 const idx=y=>{const b=az.getBoundingClientRect();return Math.max(0,Math.min(25,Math.floor((y-b.top)/b.height*26)))};
+let tickQ=[],tickT=0;
+function letterTick(){vibratePattern(5);if(window.milqHaptic)milqHaptic('letterTick');try{hx.click()}catch(e){}}
+function pumpTicks(){if(!tickQ.length){tickT=0;return}letterTick();tickQ.shift();tickT=setTimeout(pumpTicks,24)}
+function queueTicks(from,to){const step=to>from?1:-1;for(let k=from+step;k!==to+step;k+=step)tickQ.push(k);if(!tickT&&tickQ.length)pumpTicks()}
 function move_indicator(i){if(i==at_)return;at_=i;place_bub();paint_labels()}
 let lstScroll=0;
 function scroll_to_letter(i){const list=$('list'),target=[...list.querySelectorAll('.el')].find(el=>el.dataset.n[0]===ABC[i]);if(!target)return;const listBox=list.getBoundingClientRect(),topBlur=document.querySelector('.fade.t').getBoundingClientRect().height+8;const max=Math.max(0,list.scrollHeight-list.clientHeight),to=Math.max(0,Math.min(max,list.scrollTop+target.getBoundingClientRect().top-listBox.top-topBlur)),from=list.scrollTop,dist=to-from;cancelAnimationFrame(lstScroll);if(Math.abs(dist)<2)return;const dur=Math.min(620,Math.max(240,Math.abs(dist)*.5)),t0=performance.now();const step=now=>{const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);list.scrollTop=from+dist*e;if(p<1)lstScroll=requestAnimationFrame(step)};lstScroll=requestAnimationFrame(step)}
 $('list').addEventListener('pointerdown',()=>cancelAnimationFrame(lstScroll),{passive:true});
-az.addEventListener('pointerdown',e=>{sliding=true;az.classList.add('is-dragging');side=hx.checked;owed=false;move_indicator(idx(e.clientY))});
-az.addEventListener('pointermove',e=>{if(!sliding)return;const i=idx(e.clientY);if(i!=at_){move_indicator(i);owed=true}const now=performance.now();if(owed&&now-last>45){owed=false;last=now;side=!side;aim(e.clientX-az.getBoundingClientRect().left+(side?-20:20));hx.getBoundingClientRect()}});
+az.addEventListener('pointerdown',e=>{sliding=true;az.classList.add('is-dragging');side=hx.checked;owed=false;tickQ=[];clearTimeout(tickT);tickT=0;const i0=idx(e.clientY);move_indicator(i0);tickQ.push(i0);pumpTicks()});
+az.addEventListener('pointermove',e=>{if(!sliding)return;const i=idx(e.clientY);if(i!=at_){const prev=at_;move_indicator(i);queueTicks(prev,i);owed=true}const now=performance.now();if(owed&&now-last>45){owed=false;last=now;side=!side;aim(e.clientX-az.getBoundingClientRect().left+(side?-20:20));hx.getBoundingClientRect()}});
 az.addEventListener('pointerup',e=>{if(!sliding)return;sliding=false;az.classList.remove('is-dragging');setTimeout(()=>aim(az.clientWidth/2),50);scroll_to_letter(at_)});
-az.addEventListener('pointercancel',()=>{sliding=false;az.classList.remove('is-dragging')});
+az.addEventListener('pointercancel',()=>{sliding=false;az.classList.remove('is-dragging');tickQ=[];clearTimeout(tickT);tickT=0});
 const at=(t,x,y)=>{t.style.left=x-40+'px';t.style.top=y-40+'px';t.style.zIndex=++z};
 function place(n,x,y){const t=tile(n);t.classList.add('placed');const w=document.createElement('input');w.type='checkbox';w.className='sw';w.setAttribute('switch','');t.append(w);document.body.append(t);at(t,x,y);fitsw(t,0);return t}
 const shut=()=>{const p=$('pop');if(p)p.remove()};
@@ -618,7 +622,7 @@ draw();
 [gear,trash,theme,$('lang'),$('font'),$('mute')].forEach(b=>b.addEventListener('pointerdown',()=>b.animate([{scale:1},{scale:'.8 .88'},{scale:'1.22 1.12'},{scale:'.94 1.05'},{scale:1}],440)));
 const sys=matchMedia('(prefers-color-scheme: dark)');let mode=load('alchemyplus-theme')||'light';
 const tcMeta=document.getElementById('tc');
-function syncTC(){if(tcMeta)tcMeta.content=document.documentElement.classList.contains('in')?'#07050f':(document.documentElement.classList.contains('dark')?'#111116':'#f3f5fa')}
+function syncTC(){if(tcMeta)tcMeta.content=document.documentElement.classList.contains('in')?'#182a56':(document.documentElement.classList.contains('dark')?'#111116':'#f3f5fa')}
 function paint(){document.documentElement.classList.toggle('dark',mode=='dark'||mode=='auto'&&sys.matches);theme.dataset.m=mode;syncTC()}
 sys.addEventListener('change',paint);paint();
 theme.querySelector('input').onchange=()=>{mode={light:'dark',dark:'auto',auto:'light'}[mode];save('alchemyplus-theme',mode);paint()};

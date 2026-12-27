@@ -1,0 +1,11 @@
+{
+  "name": "Alchemy+",
+  "short_name": "Alchemy+",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#182a56",
+  "theme_color": "#182a56",
+  "icons": [
+    { "src": "icon.png", "sizes": "any", "type": "image/png", "purpose": "any" }
+  ]
+}
