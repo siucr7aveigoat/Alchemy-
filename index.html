@@ -539,7 +539,7 @@ if(Math.hypot(p.x-q.x,p.y-q.y)>55)continue;const k=[a.dataset.n,b.dataset.n].sor
 if(!can(k)){if(o){say(t('dup'));sfx('dup')}else sfx('fail');a.animate([0,-12,12,-9,9,-5,5,0].map(x=>({translate:x+'px'})),330);return}
 used.add(k);save('alchemyplus-used',[...used]);a.remove();b.remove();place(o,(p.x+q.x)/2+40,(p.y+q.y)/2+40).animate([{scale:.3},{scale:1.25},{scale:1}],350);
 if(!found.includes(o)){found.push(o);try{localStorage.setItem(KEY,JSON.stringify(found))}catch(x){}draw();stat();checkAchievements();
-sfx('discover');say(t('new')+tn(o))}else sfx('mix');return}}sfx('drop');});
+sfx('discover');say(t('new')+tn(o))}else sfx('mix');return}sfx('drop')});
 addEventListener('touchstart',e=>{if(e.target.closest('#az,#pop,#lpop,#fpop,#intro,#gear,#settings,#trash,#rask,#achBox,#achPanel,.sw'))return;if(!e.target.closest('#list')){e.preventDefault();return}
 const t=e.touches[0],n=Date.now();if(n-lt<350&&Math.hypot(t.clientX-lx,t.clientY-ly)<30)e.preventDefault();lt=n;lx=t.clientX;ly=t.clientY},{passive:false});
 ['gesturestart','dblclick','contextmenu'].forEach(k=>addEventListener(k,e=>e.preventDefault()));
