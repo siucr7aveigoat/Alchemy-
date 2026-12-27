@@ -71,7 +71,7 @@ html.dark #achPanel{background:#111116;color:#f2f2f7}
 html.dark .achCard{background:#1f1f28}
 .achHead{position:relative;display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:14px}
 .achArrow{position:relative;width:44px;height:44px;flex:none;margin:-8px -8px -8px 0;border:0;background:none;color:inherit;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
-.achArrow:active{background:rgba(128,128,150,.14)}
+.achArrow:active{background:rgba(128,128,150,.14)}.achArrow input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .achCardBadge{position:relative;width:58px;height:58px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 22%,rgba(255,255,255,.95),rgba(230,236,255,.6) 45%,rgba(122,92,240,.35) 100%);box-shadow:inset 0 2px 3px rgba(255,255,255,.9),inset 0 -4px 10px rgba(122,92,240,.35),0 8px 20px rgba(93,62,190,.25)}
 html.dark .achCardBadge{background:radial-gradient(circle at 35% 22%,#3b3b4c,#232330 60%,#2c2444 100%);box-shadow:inset 0 2px 3px rgba(255,255,255,.22),0 8px 20px rgba(0,0,0,.4)}
 .achCardBadge svg{position:absolute;z-index:1;left:50%;top:50%;width:65.5px;height:auto;translate:-50% -50%;display:block;filter:drop-shadow(0 3px 4px rgba(20,20,50,.28))}.achCardBadge.mythic{background:none;box-shadow:none}.achCardBadge.mythic svg{filter:none;width:56px}html.dark .achCardBadge.mythic{background:none;box-shadow:none}
@@ -797,16 +797,11 @@ function drawAchList(){
  const cards=ACHS.map(a=>{
   const done=achList.includes(a.id),p=achProg(a),pc=Math.round(p*100);
   const card=document.createElement('div');card.className='achCard '+(done?'done':'locked');
-  card.innerHTML=`<div class="achHead"><span class="achCardBadge${done?'':' lock'}${done&&a.id==='mythic'?' mythic':''}">${done?medalSVG(a)+'<i class="medalRing"></i>':LOCK_SVG}</span><span class="achCardTxt"><b>${t('m'+a.metal)}</b><span>${t(a.tkey)}</span></span><button type="button" class="achArrow" aria-label="${t('achlist')}"><svg class="achChev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><input type="checkbox" switch class="hsw" aria-hidden="true" tabindex="-1"></button></div><div class="achProg"><i><u style="width:${pc}%"></u></i><span>${pc}%</span></div><div class="achDesc"><div class="achDescIn"><p></p></div></div>`;
+  card.innerHTML=`<div class="achHead"><span class="achCardBadge${done?'':' lock'}${done&&a.id==='mythic'?' mythic':''}">${done?medalSVG(a)+'<i class="medalRing"></i>':LOCK_SVG}</span><span class="achCardTxt"><b>${t('m'+a.metal)}</b><span>${t(a.tkey)}</span></span><label class="achArrow" aria-label="${t('achlist')}"><svg class="achChev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><input type="checkbox" switch aria-hidden="true" tabindex="-1"></label></div><div class="achProg"><i><u style="width:${pc}%"></u></i><span>${pc}%</span></div><div class="achDesc"><div class="achDescIn"><p></p></div></div>`;
   card.querySelector('.achDesc p').textContent=t(a.dkey);
   const arrow=card.querySelector('.achArrow');
-  const toggleAch=()=>{if(window.achHaptic)achHaptic('achArrow');else vibratePattern(8);if(!achList.includes(a.id)){card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');sfx('fail');return}card.classList.toggle('on');sfx('toggle')};
-  let achTap=null,achGestAt=0;
-  arrow.addEventListener('pointerdown',e=>{if(e.isPrimary===false||e.pointerType==='mouse'&&e.button!==0)return;achTap={id:e.pointerId,x:e.clientX,y:e.clientY,top:achPanel.scrollTop,moved:false}});
-  arrow.addEventListener('pointermove',e=>{if(achTap&&e.pointerId===achTap.id&&Math.hypot(e.clientX-achTap.x,e.clientY-achTap.y)>8)achTap.moved=true});
-  arrow.addEventListener('pointerup',e=>{if(!achTap||e.pointerId!==achTap.id)return;const moved=achTap.moved||Math.abs(achPanel.scrollTop-achTap.top)>2;achTap=null;achGestAt=performance.now();if(moved)return;toggleAch()});
-  arrow.addEventListener('pointercancel',()=>{if(!achTap)return;achTap=null;achGestAt=performance.now()});
-  arrow.onclick=()=>{if(performance.now()-achGestAt<700)return;toggleAch()};
+  const toggleAch=()=>{vibratePattern(12);if(window.achHaptic)achHaptic('achArrow');if(!achList.includes(a.id)){card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');sfx('fail');return}card.classList.toggle('on');sfx('toggle')};
+  arrow.querySelector('input').addEventListener('change',toggleAch);
   card.addEventListener('animationend',()=>card.classList.remove('shake'));
   achCards[a.id]={card,u:card.querySelector('.achProg u'),pct:card.querySelector('.achProg span')};
   return card;
