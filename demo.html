@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Alchemy+ preview</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07050f}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
+</head>
+<body>
+<iframe id="game" src="index.html"></iframe>
+<script>
+const bkKey='__alchemyDemoBk',fr=document.getElementById('game');
+try{
+ if(!sessionStorage.getItem(bkKey)){
+  const bk={};
+  Object.keys(localStorage).filter(k=>k.startsWith('alchemyplus')).forEach(k=>bk[k]=localStorage.getItem(k));
+  sessionStorage.setItem(bkKey,JSON.stringify(bk));
+  addEventListener('pagehide',()=>{
+   try{
+    const saved=JSON.parse(sessionStorage.getItem(bkKey)||'{}');
+    Object.keys(localStorage).filter(k=>k.startsWith('alchemyplus')).forEach(k=>{if(!(k in saved))localStorage.removeItem(k)});
+    Object.keys(saved).forEach(k=>{const v=saved[k];if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)});
+    sessionStorage.removeItem(bkKey);
+   }catch(e){}
+  });
+ }
+}catch(e){}
+fr.addEventListener('load',()=>{
+ try{
+  fr.contentWindow.eval(`/* demo only: unlock every element, leave the Mythic achievement to pop */
+found=[...new Set(['Fire','Water','Earth','Air',...REC2.split(';').map(x=>x.split('=')[0]).filter(Boolean)])];
+achList=['first','c50','c100','c350','c500'];achQ=[];draw();stat();drawAchList();
+document.getElementById('play').querySelector('input').addEventListener('change',()=>setTimeout(checkAchievements,1800),{once:true});
+document.getElementById('stat').addEventListener('pointerup',()=>{if(!achOpen)achShow(ACHS[5])});`);
+ }catch(e){}
+});
+</script>
+</body>
+</html>
