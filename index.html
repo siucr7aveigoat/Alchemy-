@@ -657,7 +657,7 @@ const off={scale:1,translate:'0 0',textShadow:'0 0 0 transparent'};
 h.querySelectorAll('i').forEach((c,i)=>[0,1,2].forEach(n=>c.animate([off,{scale:1.45,translate:'0 -6px',color:'#ff2338',textShadow:'0 0 9px #ff5563',offset:.4},off],{duration:480,delay:1200+n*2100+i*30})))}
 let hintTutDone=false;
 function startHintTutorial(){
- if(hintTutDone)return;const hintEl=$('hint');if(!hintEl)return;let tutSeen=false;try{tutSeen=localStorage.getItem('alchemyplus-tut')==='1'}catch(e){}if(tutSeen){hintTutDone=true;hintEl.innerHTML=hintMarkup(hintEl.textContent);hintEl.style.opacity='1';wave();return}hintTutDone=true;try{localStorage.setItem('alchemyplus-tut','1')}catch(e){}
+ if(hintTutDone)return;const hintEl=$('hint');if(!hintEl)return;let tutSeen=false;try{tutSeen=localStorage.getItem('alchemyplus-tut')==='1'}catch(e){}if(tutSeen){hintTutDone=true;hintEl.innerHTML=hintMarkup(hintEl.textContent);hintEl.style.opacity='0';hintEl.animate([{opacity:0},{opacity:1}],{duration:800,easing:'cubic-bezier(.38,0,.22,1)',fill:'both'});setTimeout(()=>{hintEl.style.opacity='1';wave()},820);return}hintTutDone=true;try{localStorage.setItem('alchemyplus-tut','1')}catch(e){}
  const text=hintEl.textContent;hintEl.innerHTML=hintMarkup(text);hintEl.style.opacity='0';
  const scrim=document.createElement('div');scrim.id='tutScrim';
  const box=document.createElement('p');box.id='tutText';box.innerHTML=hintMarkup(text);
