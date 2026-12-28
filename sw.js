@@ -1,4 +1,4 @@
-const cacheName='ap-design-63';
+const cacheName='ap-design-64';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(cacheName).then(c=>c.addAll(['./','index.html','icon.png','items.js','icons.js','lang.js','achv.mp3','src/haptics.js','manifest.webmanifest'])))});
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 async function updateCache(req){try{const c=await caches.open(cacheName),r=await fetch(req);if(r&&r.ok)c.put(req,r.clone());return r}catch(e){return null}}
