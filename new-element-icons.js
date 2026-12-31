@@ -1207,6 +1207,14 @@
   }
 
   const catalog = Object.entries(images);
+  const iconReadiness = window.alchemyIconReadiness || (window.alchemyIconReadiness = Object.create(null));
+  const iconWork = new Map();
+  const demandWork = new Map();
+  const hasReadiness = name => Object.prototype.hasOwnProperty.call(iconReadiness, name);
+  const reportReadiness = (name, success) => {
+    iconReadiness[name] = success;
+    window.dispatchEvent(new CustomEvent('alchemyplus:element-icon-ready', { detail: { name, success } }));
+  };
   const unlocked = new Set(['Fire','Water','Earth','Air']);
   try {
     for (const name of JSON.parse(localStorage.getItem('alchemyplus') || '[]')) unlocked.add(name);
@@ -1218,7 +1226,6 @@
 
   async function applyImages(allEntries, background = false) {
     if (!allEntries.length) return;
-    const iconReadiness = window.alchemyIconReadiness || (window.alchemyIconReadiness = Object.create(null));
     const db = await openIconCache();
     if (db && !prunedOnce) {
       prunedOnce = true;
@@ -1227,11 +1234,8 @@
     const cached = await readIconCache(db, allEntries);
     const pending = [];
     const entries = [];
-    const reportReadiness = (name, success) => {
-      iconReadiness[name] = success;
-      window.dispatchEvent(new CustomEvent('alchemyplus:element-icon-ready', { detail: { name, success } }));
-    };
     for (const [name, asset] of allEntries) {
+      if (hasReadiness(name)) continue;
       const data = cached.get(`${iconCacheVersion}:${name}`);
       if (typeof data === 'string' && data.startsWith('data:image/png')) {
         installIcon(name, data);
@@ -1242,6 +1246,12 @@
     async function worker() {
       while (next < entries.length) {
         const [name, asset] = entries[next++];
+        if (hasReadiness(name)) continue;
+        const running = iconWork.get(name);
+        if (running) { await running; continue; }
+        let settleWork;
+        const work = new Promise(resolve => { settleWork = resolve; });
+        iconWork.set(name, work);
         let success = false;
         try {
           const image = await loadImage(asset.src);
@@ -1255,6 +1265,8 @@
           console.error(`Could not prepare supplied image for ${name}:`, error);
         } finally {
           reportReadiness(name, success);
+          settleWork(success);
+          if (iconWork.get(name) === work) iconWork.delete(name);
         }
       }
     }
@@ -1262,6 +1274,21 @@
     else await Promise.all([worker(), worker()]);
     writeIconCache(db, pending).finally(() => { if (db) db.close(); });
   }
+
+  window.prepareElementIcon = name => {
+    if (hasReadiness(name)) return Promise.resolve(iconReadiness[name]);
+    if (demandWork.has(name)) return demandWork.get(name);
+    const asset = images[name];
+    if (!asset) return Promise.resolve(false);
+    const request = applyImages([[name, asset]]).then(
+      () => hasReadiness(name) && iconReadiness[name] === true,
+      () => false
+    );
+    demandWork.set(name, request);
+    request.then(() => { if (demandWork.get(name) === request) demandWork.delete(name); },
+      () => { if (demandWork.get(name) === request) demandWork.delete(name); });
+    return request;
+  };
 
   window.alchemyIconsLoaded = false;
   // Background pass keeps the main thread free: small batches, a short pause between them,

@@ -167,7 +167,8 @@
   let readyWaiting = false;
   let activeSymbol = null;
   let rareFind, bubble, bubbleHome, button, count, segments, currentCount = 0;
-  let activeIndex = -1, sceneBusy = false, exitAnimation = null;
+  let activeIndex = -1, activeCount = 0, liveDiscovery = false, sceneBusy = false, exitAnimation = null;
+  let discoveryQueue = [], discoveryStarting = false, discoveryGeneration = 0;
 
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
   const smooth = (a, b, x) => {
@@ -283,7 +284,7 @@
     rareFind.append(bubble);
     button.addEventListener('click', () => {
       if (sceneBusy || activeIndex < 0) return;
-      if (activeIndex === scenes.length - 1) closePreview();
+      if (liveDiscovery || activeIndex === scenes.length - 1) closePreview();
       else playScene(activeIndex + 1, false);
     });
   }
@@ -298,12 +299,14 @@
     rareFind.querySelector('.rf-eyebrow').textContent = text.identified;
     rareFind.querySelector('#rareName').textContent = elementName(scene.name);
     rareFind.querySelector('.rf-copy').textContent = text.copies?.[scene.name] || scene.copy;
-    const left = scenes.length - index - 1;
+    const shownCount = liveDiscovery ? activeCount : currentCount;
+    const left = liveDiscovery ? scenes.length - shownCount : scenes.length - index - 1;
     rareFind.querySelector('.rf-footnote').textContent = left ? text.remaining(left) : text.complete;
-    const countLabel = text.count(currentCount);
+    const countLabel = text.count(shownCount);
     count.setAttribute('aria-label', countLabel);
     segments.setAttribute('aria-label', countLabel);
-    button.textContent = index === scenes.length - 1 ? text.done : text.continue;
+    button.textContent = liveDiscovery ? (activeCount === scenes.length ? text.done : text.continue)
+      : index === scenes.length - 1 ? text.done : text.continue;
   }
 
   function setArtwork(index) {
@@ -509,6 +512,12 @@
     if (image.complete) ready();
   }
 
+  function prepareDiscoveryProgress(value) {
+    currentCount = Math.max(0, value - 1);
+    count.querySelector('.rf-current').textContent = String(currentCount);
+    [...segments.children].forEach((segment, index) => segment.classList.toggle('on', index < currentCount));
+  }
+
   function updateCount(value) {
     const current = count.querySelector('.rf-current');
     const next = document.createElement('i');
@@ -547,7 +556,7 @@
       bubbleHome.append(bubble);
       clearBubbleFrame(bubble);
       bubble.classList.remove('rf-flight');
-      updateCount(index + 1);
+      updateCount(liveDiscovery ? activeCount : index + 1);
       const releaseButton = () => { sceneBusy = false; button.disabled = false; };
       const waitForSound = Math.max(0, revealSoundUntil - performance.now());
       if (waitForSound) setTimeout(releaseButton, waitForSound);
@@ -587,11 +596,17 @@
     if (exitAnimation) return;
     button.disabled = true;
     const finish = () => {
+      const continueQueue = liveDiscovery;
       stopRevealSound();
       rareFind.remove();
       document.getElementById('hiddenElementPreviewStyles')?.remove();
       if (activeSymbol) activeSymbol.remove();
+      liveDiscovery = false;
+      sceneBusy = false;
+      activeIndex = -1;
+      exitAnimation = null;
       window.previewDiscoveryStarted = false;
+      if (continueQueue || discoveryQueue.length) setTimeout(showNextDiscovery, 240);
     };
     if (reducedMotion.matches) { finish(); return; }
     exitAnimation = rareFind.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)' }], {
@@ -602,8 +617,59 @@
 
   function imagesReady() {
     const readiness = window.alchemyIconReadiness || {};
-    return imageScenes.every(name => Object.prototype.hasOwnProperty.call(readiness, name));
+    return imageScenes.every(name => Object.prototype.hasOwnProperty.call(readiness, elementId(name)));
   }
+
+  function showNextDiscovery() {
+    if (discoveryStarting || !discoveryQueue.length || document.getElementById('rareFind')) return;
+    if (typeof window.alchemyAchievementBusy === 'function' && window.alchemyAchievementBusy()) {
+      setTimeout(showNextDiscovery, 160);
+      return;
+    }
+    discoveryStarting = true;
+    const generation = discoveryGeneration;
+    const discovery = discoveryQueue.shift();
+    const name = scenes[discovery.index].name;
+    const ready = typeof window.prepareElementIcon === 'function'
+      ? window.prepareElementIcon(name) : Promise.resolve(true);
+    Promise.resolve(ready).catch(() => false).then(() => {
+      if (generation !== discoveryGeneration) return;
+      discoveryStarting = false;
+      if (document.getElementById('rareFind')) {
+        discoveryQueue.unshift(discovery);
+        return;
+      }
+      if (typeof window.alchemyAchievementBusy === 'function' && window.alchemyAchievementBusy()) {
+        discoveryQueue.unshift(discovery);
+        setTimeout(showNextDiscovery, 160);
+        return;
+      }
+      liveDiscovery = true;
+      activeCount = discovery.count;
+      activeIndex = discovery.index;
+      sceneBusy = false;
+      exitAnimation = null;
+      window.previewDiscoveryStarted = true;
+      makePreview();
+      prepareDiscoveryProgress(activeCount);
+      playScene(activeIndex, true);
+    });
+  }
+
+  window.clearHiddenElementDiscoveries = () => {
+    discoveryGeneration++;
+    discoveryQueue = [];
+    discoveryStarting = false;
+  };
+
+  window.showHiddenElementDiscovery = (name, value) => {
+    const index = scenes.findIndex(scene => scene.name === name);
+    if (index < 0) return;
+    const nextCount = currentCount + discoveryQueue.length + 1;
+    const count = Math.max(1, Math.min(scenes.length, Number(value) || nextCount));
+    discoveryQueue.push({ index, count });
+    showNextDiscovery();
+  };
 
   window.startPreviewDiscovery = function startPreviewDiscoverySequence() {
     if (window.previewDiscoveryStarted || readyWaiting) return;

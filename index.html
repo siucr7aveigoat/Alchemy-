@@ -464,7 +464,7 @@ let hapOn=true;try{hapOn=localStorage.getItem('alchemyplus-haptics')!=='0'}catch
 function hapScan(){document.querySelectorAll(hapOn?'input[data-sw]':'input[switch]').forEach(i=>{if(hapOn){i.setAttribute('switch','');delete i.dataset.sw}else{i.dataset.sw='1';i.removeAttribute('switch')}})}
 new MutationObserver(()=>{if(!hapOn)hapScan()}).observe(document.documentElement,{childList:true,subtree:true});
 {const c=document.getElementById('haptics');c.checked=hapOn;c.addEventListener('change',()=>{hapOn=c.checked;try{localStorage.setItem('alchemyplus-haptics',hapOn?'1':'0')}catch(e){}if(!hapOn&&navigator.vibrate)navigator.vibrate(0);hapScan()});hapScan()}
-let found=['Fire','Water','Earth','Air'],drag,pend,hold,z=1,at_=0,lt=0,lx=0,ly=0,sliding;
+let found=['Fire','Water','Earth','Air'],pendingPlacements=[],progressGeneration=0,drag,pend,hold,z=1,at_=0,lt=0,lx=0,ly=0,sliding;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s))found=[...new Set([...found,...s])]}catch(e){}
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let ac,out,noiseBuf,trashNodes=null,muted=load('alchemyplus-mute')===true,achvBuf=null,achvRaw=null;
@@ -633,10 +633,18 @@ for(const b of [...document.querySelectorAll('.placed')].reverse()){if(b==a)cont
 if(Math.hypot(p.x-q.x,p.y-q.y)>55)continue;const k=[a.dataset.n,b.dataset.n].sort().join(),o=R[k];
 if(!can(k)){if(o)say(t('dup'));sfx('fail');a.animate([0,-12,12,-9,9,-5,5,0].map(x=>({translate:x+'px'})),330);return}
 used.add(k);save('alchemyplus-used',[...used]);a.remove();b.remove();const cx=(p.x+q.x)/2+40,cy=(p.y+q.y)/2+40,right=az.getBoundingClientRect().left-40;
-o.forEach((n,i)=>place(n,o.length>1?Math.max(40,Math.min(right,cx+(i-(o.length-1)/2)*72)):cx,cy).animate([{scale:.3},{scale:1.25},{scale:1}],350));
-impact(cx,cy);const news=o.filter(n=>!found.includes(n));if(news.length){found.push(...news);try{localStorage.setItem(KEY,JSON.stringify(found))}catch(x){}draw();stat();checkAchievements();
-say(t('new')+news.map(tn).join(', '))}return}});
-addEventListener('touchstart',e=>{if(e.target.closest('#az,#pop,#lpop,#fpop,#intro,#gear,#settings,#trash,#rask,#achBox,#achPanel,.sw'))return;if(!e.target.closest('#list')){e.preventDefault();return}
+impact(cx,cy);const news=o.filter(n=>!found.includes(n)),hiddenNames=new Set(['Astronaut Ice Cream','Doge','Keyboard Cat','Nessie','Ninja Turtle','TARDIS','The Doctor','The One Ring','Yeti']),hiddenNews=news.filter(n=>hiddenNames.has(n)),previousHidden=found.filter(n=>hiddenNames.has(n)).length;
+if(news.length){found.push(...news);try{localStorage.setItem(KEY,JSON.stringify(found))}catch(x){}stat();checkAchievements();
+ if(typeof window.showHiddenElementDiscovery==='function')hiddenNews.forEach((name,i)=>window.showHiddenElementDiscovery(name,previousHidden+i+1))}
+const placements=o.map((n,i)=>[n,o.length>1?Math.max(40,Math.min(right,cx+(i-(o.length-1)/2)*72)):cx,cy]),generation=progressGeneration;
+pendingPlacements.push(...placements);keep();
+Promise.all(o.map(n=>Promise.resolve().then(()=>typeof window.prepareElementIcon==='function'?window.prepareElementIcon(n):true).catch(()=>false))).then(()=>{
+ placements.forEach(item=>{const i=pendingPlacements.indexOf(item);if(i>=0)pendingPlacements.splice(i,1)});
+ if(generation!==progressGeneration){keep();return}
+ placements.forEach(([n,x,y])=>place(n,x,y).animate([{scale:.3},{scale:1.25},{scale:1}],350));
+ if(news.length){draw();say(t('new')+news.map(tn).join(', '))}keep()
+});return}});
+addEventListener('touchstart',e=>{if(e.target.closest('#az,#pop,#lpop,#fpop,#rareFind,#intro,#gear,#settings,#trash,#rask,#achBox,#achPanel,.sw'))return;if(!e.target.closest('#list')){e.preventDefault();return}
 const t=e.touches[0],n=Date.now();if(n-lt<350&&Math.hypot(t.clientX-lx,t.clientY-ly)<30)e.preventDefault();lt=n;lx=t.clientX;ly=t.clientY},{passive:false});
 ['gesturestart','dblclick','contextmenu'].forEach(k=>addEventListener(k,e=>e.preventDefault()));
 function fit(){const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches,intro=$('intro');if(standalone){const h=(innerWidth>innerHeight?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height))+'px';document.documentElement.style.height=h;document.body.style.height=h;$('side').style.height=h;if(intro)intro.style.height=h}else{document.documentElement.style.height='';document.body.style.height='';$('side').style.height='';if(intro)intro.style.height=''}place_bub()}
@@ -648,7 +656,7 @@ function smashLogo(){const logo=$('logo'),src=logo.getAttribute('src'),box=logo.
  const parts=LOGO_PARTS.map(([u,cx,cy],i)=>{const g=document.createElement('img');g.src=u;g.alt='';g.style.cssText=`position:absolute;left:${logo.offsetLeft}px;top:${logo.offsetTop}px;width:${logo.offsetWidth}px;height:${logo.offsetHeight}px;transform-origin:${cx}% ${cy}%;z-index:3;pointer-events:none`;box.append(g);
   const at=620+i*260,a=g.animate([{scale:4.2,opacity:0},{scale:.82,opacity:1,offset:.62},{scale:1.12,offset:.8},{scale:.97,offset:.9},{scale:1,opacity:1}],{duration:460,delay:at,easing:'cubic-bezier(.5,0,.75,.6)',fill:'both'});
   setTimeout(()=>logo.animate([0,7,-5,3,-1,0].map(v=>({translate:'0 '+v+'px'})),230),at+285);return[g,a]});
- parts[1][1].finished.then(()=>{logo.src=src;return logo.decode()}).catch(()=>{}).then(()=>parts.forEach(p=>p[0].remove()))}
+ parts[1][1].finished.then(()=>{logo.src=src;return logo.decode()}).then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))).then(()=>{if(logo.complete&&logo.naturalWidth)parts.forEach(p=>p[0].remove())}).catch(()=>{})}
 function startIntro(){
  if(introStarted||!intro||!intro.isConnected)return;introStarted=true;intro.classList.add('go');document.documentElement.classList.remove('wait');
  if(AC()&&ac.state==='running')sfx('wind');
@@ -725,7 +733,7 @@ el.innerHTML=[...n].map((c,i)=>shown&&old[i]!=c?`<b><s class="o">${old[i]}</s><s
 const t={duration:650,easing:'cubic-bezier(.12,.85,.18,1)',fill:'forwards'};
 el.querySelectorAll('.o').forEach(x=>x.animate([{translate:'0 0'},{translate:'0 -110%'}],t));el.querySelectorAll('.n').forEach(x=>x.animate([{translate:'0 110%'},{translate:'0 0'}],t));shown=n}
 $('total').textContent=4+Object.keys(W).length;stat();
-function keep(){save('alchemyplus-table',$('nosave').checked?[]:[...document.querySelectorAll('.placed')].map(t=>[t.dataset.n,parseFloat(t.style.left)+40,parseFloat(t.style.top)+40]))}
+function keep(){save('alchemyplus-table',$('nosave').checked?[]:[...document.querySelectorAll('.placed')].map(t=>[t.dataset.n,parseFloat(t.style.left)+40,parseFloat(t.style.top)+40]).concat(pendingPlacements))}
 const gear=$('gear'),panel=$('settings'),trash=$('trash'),theme=$('theme');let opened=false;
 for(const[id,d]of[['nore',false],['showfin',true],['fin',true],['nosave',true],['hide',false]]){const c=$(id),v=load('alchemyplus-'+id);c.checked=v==null?d:!!v;
 const apply=()=>document.body.classList.toggle('o-'+id,c.checked);apply();
@@ -758,7 +766,7 @@ trash.querySelector('input').onchange=()=>{if(trashSkip){trashSkip=false;return}
 trash.addEventListener('pointerdown',()=>{clearTimeout(trashHoldT);trashHoldT=setTimeout(()=>{trashHeld=true;trashHoldAn=trash.animate([{scale:1},{scale:'1.16 1.26',offset:.3},{scale:'1.46 1.36',offset:.55},{scale:'1.3 1.42',offset:.78},{scale:1.4}],{duration:560,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});sfx('trash');vacuum(true)},380)});
 const trashRelease=()=>{clearTimeout(trashHoldT);if(!trashHeld)return;trashHeld=false;trashSkip=true;if(trashHoldAn){trashHoldAn.cancel();trashHoldAn=null}trash.animate([{scale:1.4},{scale:'1.1 1.16',offset:.45},{scale:1}],{duration:320,easing:'cubic-bezier(.3,1,.4,1)'});trashClose()};
 trash.addEventListener('pointerup',trashRelease);trash.addEventListener('pointercancel',trashRelease);addEventListener('pointerup',trashRelease);addEventListener('pointercancel',trashRelease);
-if(!$('nosave').checked)(load('alchemyplus-table')||[]).forEach(([n,x,y])=>place(n,x,y));
+if(!$('nosave').checked){const restoreTable=()=>{if(!$('nosave').checked)(load('alchemyplus-table')||[]).forEach(([n,x,y])=>place(n,x,y))};if(elementIconsReady)restoreTable();else if(window.alchemyIconsReady&&typeof window.alchemyIconsReady.then==='function')window.alchemyIconsReady.then(restoreTable,restoreTable)}
 addEventListener('pagehide',keep);
 function setGear(open){if(opened===open)return;opened=open;sfx('panel');if(!open){shut();closeLang();closeFont();rClose()}const g=gear.getBoundingClientRect(),at_c=`at ${g.left+g.width/2}px ${g.top+g.height/2}px`,f=[{clipPath:`circle(24px ${at_c})`},{clipPath:`circle(${Math.hypot(innerWidth,document.body.clientHeight)+60}px ${at_c})`}];
 panel.getAnimations().forEach(x=>x.cancel());panel.style.visibility='visible';const an=panel.animate(opened?f:f.reverse(),{duration:440,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'});
@@ -917,6 +925,7 @@ function achClose(){
 achDone.addEventListener('pointerup',e=>{if(e.isPrimary&&e.button===0&&document.elementFromPoint(e.clientX,e.clientY)===achDone)achClose()});
 achDone.onclick=achClose;
 let achQ=[],achOpen=false;
+window.alchemyAchievementBusy=()=>achOpen||closingAchievement||achQ.length>0;
 function nextAch(){if(achOpen||closingAchievement)return;const a=achQ.shift();if(a)achShow(a)}
 function checkAchievements(){
  let any=false;
@@ -966,9 +975,10 @@ function rClose(){if(rask.style.display!=='block')return;clearTimeout(rT);rask.g
 reset.onclick=()=>{closeLang();closeFont();if(typeof closeAchList==='function')closeAchList();rOpen()};
 reset.addEventListener('pointerdown',()=>reset.animate([{scale:1},{scale:'.94 .96'},{scale:'1.04 1.035'},{scale:'.985 1'},{scale:1}],320));
 rask.querySelector('.rno').onclick=rClose;
-rask.querySelector('.ryes').onclick=()=>{found=['Fire','Water','Earth','Air'];used.clear();achList=[];achQ=[];achClose();drawAchList();try{localStorage.removeItem(KEY);localStorage.removeItem('alchemyplus-used');localStorage.removeItem('alchemyplus-table');localStorage.removeItem('alchemyplus-ach');localStorage.removeItem('alchemyplus-achart');localStorage.removeItem('alchemyplus-tut')}catch(e){}document.querySelectorAll('.placed,.gone').forEach(t=>t.remove());draw();stat();keep();rClose();if(opened)setGear(false);hintTutDone=false;setTimeout(startHintTutorial,480)};
+rask.querySelector('.ryes').onclick=()=>{progressGeneration++;pendingPlacements=[];if(window.clearHiddenElementDiscoveries)window.clearHiddenElementDiscoveries();found=['Fire','Water','Earth','Air'];used.clear();achList=[];achQ=[];achClose();drawAchList();try{localStorage.removeItem(KEY);localStorage.removeItem('alchemyplus-used');localStorage.removeItem('alchemyplus-table');localStorage.removeItem('alchemyplus-ach');localStorage.removeItem('alchemyplus-achart');localStorage.removeItem('alchemyplus-tut')}catch(e){}document.querySelectorAll('.placed,.gone').forEach(t=>t.remove());draw();stat();keep();rClose();if(opened)setGear(false);hintTutDone=false;setTimeout(startHintTutorial,480)};
 applyLang();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="hidden-elements-preview.js"></script>
 </body>
 </html>
