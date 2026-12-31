@@ -1124,7 +1124,7 @@
 
   const iconCacheName = 'alchemyplus-icons';
   // Bump when mapped artwork or image-processing rules change.
-  const iconCacheVersion = 'v5';
+  const iconCacheVersion = 'v6';
   const iconCacheStore = 'processed-icons';
 
   function openIconCache() {
