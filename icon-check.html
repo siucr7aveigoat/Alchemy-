@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New icons check</title>
+<style>
+body{margin:0;background:#eef0f6;font-family:-apple-system,system-ui,sans-serif;color:#222}
+#bar{padding:10px 14px;font-size:15px;font-weight:700;background:#fff;position:sticky;top:0;z-index:9;border-bottom:1px solid #d8dceb}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;padding:12px}
+.card{background:#fff;border-radius:12px;padding:8px;box-shadow:0 2px 8px rgba(20,30,60,.08)}
+.row{display:flex;gap:6px;align-items:flex-end}
+.tile{position:relative;width:96px;height:96px;border-radius:8px;overflow:hidden;display:grid;place-items:center}
+.white{background:#fff;box-shadow:inset 0 0 0 1px #dcdce4}
+.card-bg{background:#f3f5fa;box-shadow:inset 0 0 0 1px #dcdce4}
+.dark{background:#111116}
+.tile svg{width:92px;height:92px}
+.src{width:96px;height:96px;border-radius:8px;object-fit:contain;background:#fafafa;box-shadow:inset 0 0 0 1px #dcdce4}
+.name{margin:6px 0 4px;font-size:13px;font-weight:700}
+.name span{font-weight:600;color:#8a8e9c;font-size:11px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 12px}
+.bigBox{height:230px;border-radius:10px;display:grid;place-items:center}
+.bigBox.light{background:#fff;box-shadow:inset 0 0 0 1px #dcdce4}
+.bigBox.dark{background:#111116}
+section{padding:0 12px 18px}
+h2{margin:14px 0 6px;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#5b6180}
+</style>
+</head>
+<body>
+<div id="bar">Preparing icons…</div>
+<div id="grid"></div>
+<script src="items.js"></script>
+<script src="icons.js"></script>
+<script>
+const CHECK=[['Shuriken','Shuriken.PNG'],['Sickness','Sickness.jpg'],['Skateboard','Skateboard.PNG'],['Ski Goggles','Ski Goggles.PNG'],['Sky','Sky.PNG'],['Sledge','Sledge.PNG'],['Sloth','Sloth.PNG'],['Snake','Snake.PNG'],['Snow globe','Snow globe.PNG'],['Snow','Snow.PNG'],['Snowball','Snowball.PNG'],['Snowboard','Snowboard.jpg'],['Snowman','Snowman.jpg'],['Snowmobile','Snowmobile.PNG'],['Soap Bubble','Soap Bubble.PNG'],['Soap','Soap.PNG'],['Soda','Soda.PNG'],['Solar Cell','Solar Cell.PNG'],['Solar System','Solar System.jpg'],['Sound','Sound.PNG'],['Space Station','Space Station.PNG'],['Spaceship','Spaceship.PNG'],['Spaghetti','Spaghetti.PNG'],['Sphinx','Sphinx.PNG'],['Spider','Spider.PNG'],['Sprinkles','Sprinkles.PNG'],['Squirrel','Squirrel.PNG'],['Star','Star.PNG'],['Starfish','Starfish.PNG'],['Statue','Statue.jpg'],['Steak','Steak.PNG'],['Steam Engine','Steam Engine.jpg'],['Steel Wool','Steel Wool.PNG'],['Stethoscope','Stethoscope.PNG'],['Storm','Storm.PNG'],['Titanic','Titanic.PNG'],['Wagon','Wagon.PNG'],['Witch','Witch.PNG'],['Wizard','Wizard.PNG'],['Woodpecker','Woodpecker.PNG'],['X-Ray','X-Ray.PNG'],['Zombie','Zombie.PNG']];
+try{localStorage.setItem('alchemyplus',JSON.stringify(CHECK.map(([n])=>n.replace(/ /g,''))))}catch(e){}
+try{localStorage.removeItem('alchemyplus-table')}catch(e){}
+// this page has none of the hand-drawn symbols from index.html
+{
+  const ns='http://www.w3.org/2000/svg';
+  const host=document.createElementNS(ns,'svg');
+  host.setAttribute('style','position:absolute;width:0;height:0');
+  for(const [name] of CHECK){
+    const id=name.replace(/ /g,'');
+    if(document.getElementById(id))continue;
+    const sy=document.createElementNS(ns,'symbol');
+    sy.setAttribute('id',id);
+    sy.setAttribute('viewBox','0 0 64 64');
+    host.append(sy);
+  }
+  document.body.append(host);
+}
+</script>
+<script src="new-element-icons.js"></script>
+<script>
+const ico=(id,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64"><use href="#${id}"/></svg>`;
+let bigShown=false;
+function render(){
+  const grid=document.getElementById('grid');
+  grid.innerHTML=CHECK.map(([name,file])=>{
+    const id=name.replace(/ /g,'');
+    return `<div class="card">
+      <div class="name">${name} <span>${file}</span></div>
+      <div class="row">
+        <img class="src" src="To edit/${file}" alt="">
+        <div class="tile white">${ico(id,92)}</div>
+        <div class="tile card-bg">${ico(id,92)}</div>
+        <div class="tile dark">${ico(id,92)}</div>
+      </div>
+    </div>`;
+  }).join('');
+  const ready=window.alchemyIconReadiness||{};
+  const missing=CHECK.filter(([n])=>ready[n.replace(/ /g,'')]!==true).map(([n])=>n);
+  const failed=CHECK.filter(([n])=>ready[n.replace(/ /g,'')]===false).map(([n])=>n);
+  document.getElementById('bar').textContent=missing.length
+    ? `${CHECK.length-missing.length}/${CHECK.length} ready${failed.length?` — failed: ${failed.join(', ')}`:''} — waiting on ${missing.filter(n=>!failed.includes(n)).join(', ')||'—'}`
+    : `All ${CHECK.length} icons ready`;
+  if(!bigShown&&!missing.length){
+    bigShown=true;
+    const big=document.createElement('section');
+    big.innerHTML='<h2>Large, white and dark</h2>'+CHECK.map(([name])=>{
+      const id=name.replace(/ /g,'');
+      return `<div class="card"><div class="name">${name}</div><div class="big">
+        <div class="bigBox light">${ico(id,220)}</div>
+        <div class="bigBox dark">${ico(id,220)}</div>
+      </div></div>`;
+    }).join('');
+    grid.after(big);
+  }
+}
+const readyPromise=window.alchemyIconsReady||Promise.resolve();
+let lastSig='';
+function tick(){
+  const ready=window.alchemyIconReadiness||{};
+  const sig=CHECK.map(([n])=>ready[n.replace(/ /g,'')]===true?1:ready[n.replace(/ /g,'')]===false?2:0).join('');
+  if(sig===lastSig)return;
+  lastSig=sig;
+  render();
+}
+readyPromise.then(tick,tick);
+tick();
+setInterval(tick,600);
+</script>
+</body>
+</html>

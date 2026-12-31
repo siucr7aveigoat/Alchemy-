@@ -332,13 +332,32 @@
     'Yak.PNG', 'Yeti.PNG', 'Yoda.HEIC', 'Yogurt.PNG'
   ];
   const normalize = value => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+  // Artwork from the "To edit" batch: flat white or black matte, softened a little wider.
+  const editNames = new Set([
+    'shuriken', 'sickness', 'skateboard', 'skigoggles', 'sky', 'sledge', 'sloth', 'snake',
+    'snowglobe', 'snow', 'snowball', 'snowboard', 'snowman', 'snowmobile', 'soapbubble', 'soap',
+    'soda', 'solarcell', 'solarsystem', 'sound', 'spacestation', 'spaceship', 'spaghetti', 'sphinx',
+    'spider', 'sprinkles', 'squirrel', 'star', 'starfish', 'statue', 'steak', 'steamengine',
+    'steelwool', 'stethoscope', 'storm', 'titanic', 'wagon', 'witch', 'wizard', 'woodpecker',
+    'xray', 'zombie'
+  ]);
   const symbolNames = new Map([...document.querySelectorAll('symbol')].map(symbol => [normalize(symbol.id), symbol.id]));
   const imageFiles = [
     ...files.map(file => [file, `Icons./${file}`]),
     ...newFiles.map(file => [file, `New Elements/${file}`]),
     ...addedFiles.map(([name, file]) => [`${name}.jpeg`, `1/${file}`]),
     ...replacementFiles.map(([name, src]) => [`${name}.${src.split('.').pop()}`, src]),
-    ...apppFiles.map(file => [file, `Appp/${file}`])
+    ...apppFiles.map(file => [file, `Appp/${file}`]),
+    ...[
+      'Shuriken.PNG', 'Sickness.jpg', 'Skateboard.PNG', 'Ski Goggles.PNG', 'Sky.PNG',
+      'Sledge.PNG', 'Sloth.PNG', 'Snake.PNG', 'Snow globe.PNG', 'Snow.PNG', 'Snowball.PNG',
+      'Snowboard.jpg', 'Snowman.jpg', 'Snowmobile.PNG', 'Soap Bubble.PNG', 'Soap.PNG',
+      'Soda.PNG', 'Solar Cell.PNG', 'Solar System.jpg', 'Sound.PNG', 'Space Station.PNG',
+      'Spaceship.PNG', 'Spaghetti.PNG', 'Sphinx.PNG', 'Spider.PNG', 'Sprinkles.PNG',
+      'Squirrel.PNG', 'Star.PNG', 'Starfish.PNG', 'Statue.jpg', 'Steak.PNG', 'Steam Engine.jpg',
+      'Steel Wool.PNG', 'Stethoscope.PNG', 'Storm.PNG', 'Titanic.PNG', 'Wagon.PNG',
+      'Witch.PNG', 'Wizard.PNG', 'Woodpecker.PNG', 'X-Ray.PNG', 'Zombie.PNG'
+    ].map(file => [file, `To edit/${file}`])
   ];
   const images = Object.fromEntries(imageFiles.map(([file, src]) => {
     const stem = file.slice(0, file.lastIndexOf('.')).trim();
@@ -747,7 +766,15 @@
       }
       return;
     }
-    const threshold = ['coconut', 'cotton'].includes(normalizedName) ? 52 : 18;
+    // The new artwork's pale pieces sit close to a white matte, so the key stays tight for them.
+    const threshold = ['coconut', 'cotton'].includes(normalizedName) ? 52
+      : ['soap', 'snowball', 'shuriken'].includes(normalizedName) ? 7
+      : ['snow', 'sprinkles', 'solarcell', 'soda', 'soapbubble'].includes(normalizedName) ? 9
+      : normalizedName === 'snowglobe' ? 11
+      : ['spaghetti', 'stethoscope', 'sound', 'soundwave'].includes(normalizedName) ? 12
+      : ['star', 'sickness', 'spider'].includes(normalizedName) ? 14
+      : normalizedName === 'steak' ? 22
+      : 18;
     const thresholdSq = threshold * threshold;
     const mask = new Uint8Array(total);
     const queue = new Int32Array(total);
@@ -792,7 +819,9 @@
     const pocketThresholds = {
       chain: 700, cyclist: 700, donut: 700, doublerainbow: 700,
       cotton: 80, cuckoo: 100, dew: 1, donquixote: 1, chainsaw: 1,
-      drone: 1, lawnmower: 1, rollercoaster: 1
+      drone: 1, lawnmower: 1, rollercoaster: 1,
+      shuriken: 40, sledge: 40, sloth: 40, skigoggles: 40, snowmobile: 50, snowball: 0,
+      spacestation: 40, stethoscope: 20, wagon: 40, zombie: 40, titanic: 60, witch: 60
     };
     const pocketThreshold = pocketThresholds[normalizedName] || 0;
     const inPocketRegion = p => normalizedName !== 'donquixote' || Math.floor(p / width) >= height * .58;
@@ -830,9 +859,10 @@
         continue;
       }
       const x = p % width, y = Math.floor(p / width);
+      const reach = editNames.has(normalizedName) ? 2 : 1;
       let touchesBackground = false;
-      for (let dy = -1; dy <= 1 && !touchesBackground; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -reach; dy <= reach && !touchesBackground; dy++) {
+        for (let dx = -reach; dx <= reach; dx++) {
           if (!dx && !dy) continue;
           const nx = x + dx, ny = y + dy;
           if (nx >= 0 && nx < width && ny >= 0 && ny < height && mask[ny * width + nx]) {
@@ -959,7 +989,24 @@
     context.drawImage(image, 0, 0, width, height);
     const pixels = context.getImageData(0, 0, width, height);
     // Archipelago keeps its own sky-and-sea scene instead of being keyed out.
-    if (!hasTransparentCorners(pixels.data, width, height) && name !== 'Archipelago') {
+    if (images[name].src.startsWith('To edit/')) {
+      // New artwork ships on a flat white or black matte; Sky and X-Ray keep theirs.
+      const key = normalize(name);
+      if (key === 'sky' || key === 'xray') return image.src;
+      if (!hasTransparentCorners(pixels.data, width, height)) {
+        const d = pixels.data;
+        const dark = cornerBackground(d, width, height).filter(rgb => Math.max(...rgb) < 84).length >= 3;
+        // The dark-matte edge reconstruction works on a white matte in inverted RGB.
+        const invert = () => {
+          for (let i = 0; i < d.length; i += 4) {
+            for (let c = 0; c < 3; c++) d[i + c] = 255 - d[i + c];
+          }
+        };
+        if (!dark) invert();
+        removeBlackBackground(d, width, height, name);
+        if (!dark) invert();
+      }
+    } else if (!hasTransparentCorners(pixels.data, width, height) && name !== 'Archipelago') {
       if (blackBackground) removeBlackBackground(pixels.data, width, height, name);
       else removeFlatBackground(pixels.data, width, height, name);
     }
@@ -1087,7 +1134,7 @@
 
   const iconCacheName = 'alchemyplus-icons';
   // Bump when mapped artwork or image-processing rules change.
-  const iconCacheVersion = 'v2';
+  const iconCacheVersion = 'v3';
   const iconCacheStore = 'processed-icons';
 
   function openIconCache() {
