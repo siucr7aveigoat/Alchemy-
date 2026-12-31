@@ -906,6 +906,20 @@
       for (let c = 0; c < 3; c++) data[i + c] = clamp((source[i + c] - localBg[c] * (1 - alpha)) / alpha, 0, 255);
       data[i + 3] = Math.round(source[i + 3] * alpha);
     }
+    if (normalizedName === 'solarsystem') {
+      // The sun's warm glow fades out over a wide gradient instead of ending at the matte line.
+      for (let p = 0; p < total; p++) {
+        const i = p * 4, alpha = data[i + 3];
+        if (!alpha) continue;
+        const r = source[i], g = source[i + 1], b = source[i + 2];
+        const peak = Math.max(r, g, b);
+        if (peak >= 130 || r + 6 < g || g + 6 < b || r - b < 10) continue;
+        const scale = clamp((peak - 4) / 126, 0, 1);
+        data[i + 3] = Math.round(alpha * scale);
+        if (!scale) continue;
+        for (let c = 0; c < 3; c++) data[i + c] = clamp(source[i + c] / scale, 0, 255);
+      }
+    }
   }
 
   function fadeDoubleRainbowEnds(context, size) {
@@ -1134,7 +1148,7 @@
 
   const iconCacheName = 'alchemyplus-icons';
   // Bump when mapped artwork or image-processing rules change.
-  const iconCacheVersion = 'v3';
+  const iconCacheVersion = 'v4';
   const iconCacheStore = 'processed-icons';
 
   function openIconCache() {
