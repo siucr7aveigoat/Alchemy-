@@ -924,7 +924,7 @@
   }
 
   function makeIconData(image, name, blackBackground = false) {
-    const reduction = Math.min(1, 768 / Math.max(image.naturalWidth, image.naturalHeight));
+    const reduction = Math.min(1, 512 / Math.max(image.naturalWidth, image.naturalHeight));
     const width = Math.max(1, Math.round(image.naturalWidth * reduction));
     const height = Math.max(1, Math.round(image.naturalHeight * reduction));
     const canvas = document.createElement('canvas');
@@ -1060,9 +1060,94 @@
     return output.toDataURL('image/png');
   }
 
+  const iconCacheName = 'alchemyplus-icons';
+  // Bump when mapped artwork or image-processing rules change.
+  const iconCacheVersion = 'v1';
+  const iconCacheStore = 'processed-icons';
+
+  function openIconCache() {
+    if (!('indexedDB' in window)) return Promise.resolve(null);
+    return new Promise(resolve => {
+      let request;
+      try {
+        request = indexedDB.open(iconCacheName, 1);
+      } catch (error) {
+        resolve(null);
+        return;
+      }
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(iconCacheStore)) {
+          db.createObjectStore(iconCacheStore, { keyPath: 'key' });
+        }
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => resolve(null);
+      request.onblocked = () => resolve(null);
+    });
+  }
+
+  function readIconCache(db) {
+    if (!db) return Promise.resolve(new Map());
+    return new Promise(resolve => {
+      let request;
+      try {
+        request = db.transaction(iconCacheStore, 'readonly').objectStore(iconCacheStore).getAll();
+      } catch (error) {
+        resolve(new Map());
+        return;
+      }
+      request.onsuccess = () => resolve(new Map(
+        (request.result || []).map(record => [record.key, record.data])
+      ));
+      request.onerror = () => resolve(new Map());
+    });
+  }
+
+  function writeIconCache(db, records) {
+    if (!db || !records.length) return Promise.resolve();
+    return new Promise(resolve => {
+      let transaction;
+      try {
+        transaction = db.transaction(iconCacheStore, 'readwrite');
+        const store = transaction.objectStore(iconCacheStore);
+        records.forEach(([name, data]) => store.put({ key: `${iconCacheVersion}:${name}`, data }));
+      } catch (error) {
+        resolve();
+        return;
+      }
+      const done = () => resolve();
+      transaction.oncomplete = done;
+      transaction.onerror = done;
+      transaction.onabort = done;
+    });
+  }
+
+  function installIcon(name, data) {
+    const art = `<image href="${data}" x="0" y="0" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>`;
+    SYM3D[name] = art;
+    const symbol = document.getElementById(name);
+    if (symbol && symbol.localName === 'symbol') symbol.innerHTML = art;
+  }
+
   async function applyImages() {
     const iconReadiness = window.alchemyIconReadiness || (window.alchemyIconReadiness = Object.create(null));
-    const entries = Object.entries(images);
+    const allEntries = Object.entries(images);
+    const db = await openIconCache();
+    const cached = await readIconCache(db);
+    const pending = [];
+    const entries = [];
+    const reportReadiness = (name, success) => {
+      iconReadiness[name] = success;
+      window.dispatchEvent(new CustomEvent('alchemyplus:element-icon-ready', { detail: { name, success } }));
+    };
+    for (const [name, asset] of allEntries) {
+      const data = cached.get(`${iconCacheVersion}:${name}`);
+      if (typeof data === 'string' && data.startsWith('data:image/png')) {
+        installIcon(name, data);
+        reportReadiness(name, true);
+      } else entries.push([name, asset]);
+    }
     let next = 0;
     async function worker() {
       while (next < entries.length) {
@@ -1073,21 +1158,28 @@
           const data = makeIconData(image, name, asset.blackBackground);
           image.src = '';
           if (!data) continue;
-          const art = `<image href="${data}" x="0" y="0" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>`;
-          SYM3D[name] = art;
-          const symbol = document.getElementById(name);
-          if (symbol && symbol.localName === 'symbol') symbol.innerHTML = art;
+          installIcon(name, data);
+          pending.push([name, data]);
           success = true;
         } catch (error) {
           console.error(`Could not prepare supplied image for ${name}:`, error);
         } finally {
-          iconReadiness[name] = success;
-          window.dispatchEvent(new CustomEvent('alchemyplus:element-icon-ready', { detail: { name, success } }));
+          reportReadiness(name, success);
         }
       }
     }
     await Promise.all([worker(), worker()]);
+    await writeIconCache(db, pending);
+    if (db) db.close();
   }
 
-  applyImages();
+  window.alchemyIconsLoaded = false;
+  const finishIconLoad = () => {
+    window.alchemyIconsLoaded = true;
+    window.dispatchEvent(new Event('alchemyplus:icons-ready'));
+  };
+  window.alchemyIconsReady = applyImages().then(finishIconLoad, error => {
+    console.error('Could not prepare supplied element icons:', error);
+    finishIconLoad();
+  });
 })();
