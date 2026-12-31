@@ -551,30 +551,6 @@
         if (up && down || left && right) close.push(p);
       }
       for (const p of close) mask[p] = 0;
-      // Mirror the cutout across the clock's centre line so both bells and both halves of the
-      // handle keep the same silhouette.
-      let first = -1, last = -1;
-      for (let x = 0; x < width && first < 0; x++) {
-        let count = 0;
-        for (let y = 0; y < height && count < 5; y++) if (!mask[y * width + x]) count++;
-        if (count >= 5) first = x;
-      }
-      for (let x = width - 1; x >= 0 && last < 0; x--) {
-        let count = 0;
-        for (let y = 0; y < height && count < 5; y++) if (!mask[y * width + x]) count++;
-        if (count >= 5) last = x;
-      }
-      const axis = (first + last) / 2;
-      const mirrored = [];
-      for (let y = 0; y < height * .45; y++) {
-        for (let x = 0; x < width; x++) {
-          const mx = Math.round(2 * axis - x);
-          if (mx < 0 || mx >= width || mx === x) continue;
-          const p = y * width + x;
-          if (mask[p] && !mask[y * width + mx]) mirrored.push(p);
-        }
-      }
-      for (const p of mirrored) mask[p] = 0;
     }
     if (name === 'AtomicBomb') {
       // The pale pink and cream glow around the flames reads as leftover backdrop; key it out
@@ -1148,7 +1124,7 @@
 
   const iconCacheName = 'alchemyplus-icons';
   // Bump when mapped artwork or image-processing rules change.
-  const iconCacheVersion = 'v4';
+  const iconCacheVersion = 'v5';
   const iconCacheStore = 'processed-icons';
 
   function openIconCache() {
