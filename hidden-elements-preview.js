@@ -103,7 +103,7 @@
   };
   const activeLanguage = () => typeof lang === 'string' && previewText[lang] ? lang : 'en';
   const elementName = name => typeof tn === 'function' ? tn(name) : name;
-  const imageScenes = ['Astronaut Ice Cream', 'Doge', 'Keyboard Cat', 'Nessie', 'Ninja Turtle'];
+  const imageScenes = scenes.map(scene => scene.name);
 
   function loadRevealSound(context) {
     if (revealSoundBuffer) return Promise.resolve(revealSoundBuffer);
@@ -609,12 +609,11 @@
     if (window.previewDiscoveryStarted || readyWaiting) return;
     readyWaiting = true;
     const revealSoundReady = preloadRevealSound();
-    let timeout, waitingForRevealSound = false;
+    let waitingForRevealSound = false;
     const launch = () => {
       if (!readyWaiting) return;
       readyWaiting = false;
       waitingForRevealSound = false;
-      clearTimeout(timeout);
       window.removeEventListener('alchemyplus:element-icon-ready', onIconReady);
       window.previewDiscoveryStarted = true;
       makePreview();
@@ -629,7 +628,6 @@
     const onIconReady = () => { if (imagesReady()) finish(); };
     if (imagesReady()) { finish(); return; }
     window.addEventListener('alchemyplus:element-icon-ready', onIconReady);
-    timeout = setTimeout(finish, 10000);
     if (imagesReady()) finish();
   };
 })();

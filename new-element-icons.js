@@ -307,13 +307,38 @@
     ['Salt', 'to clean/salt.PNG'],
     ['Sandstorm', 'to clean/sandstorm.HEIC']
   ];
+  const apppFiles = [
+    'Darth Vader.PNG', 'Gingerbread man.PNG', 'Horizon.PNG', 'Map.PNG', 'Mars.PNG',
+    'Philosophy.PNG', 'Santa.PNG', 'Saturn.PNG', 'Scalpel.PNG', 'Scarecrow.PNG',
+    'Scissors.PNG', 'Scorpion.PNG', 'Scythe.PNG', 'Sea.PNG', 'Seagull.PNG', 'Seahorse.PNG',
+    'Seal.PNG', 'Seaplane.PNG', 'Seasickness.PNG', 'Seaweed.PNG', 'Sewing Machine.PNG',
+    'Shark.PNG', 'Sheep.PNG', 'Sheet Music.PNG', 'Skyscraper .PNG', 'Smog.PNG',
+    'Smoke signal.PNG', 'Smoke.PNG', 'Smoothie.PNG', 'Space.PNG', 'Steam.PNG',
+    'Steamboat.PNG', 'Steel.PNG', 'Stone.PNG', 'Story.PNG', 'Sugar.PNG', 'Sundial.PNG',
+    'Sunflower.PNG', 'Sunglasses.PNG', 'Super Nova.PNG', 'Surfer.PNG', 'Sushi.PNG',
+    'Sweater.PNG', 'Swim Goggles.PNG', 'Swimmer.PNG', 'Sword.PNG', 'Swordfish.PNG',
+    'TARDIS.PNG', 'Tank.PNG', 'Taser.PNG', 'Tea.PNG', 'Telescope.PNG', 'Tent.PNG',
+    'The Doctor.PNG', 'The One Ring.PNG', 'Thread.PNG', 'Tide.PNG', 'Toast.PNG',
+    'Tobacco.PNG', 'Tool.PNG', 'Toucan.PNG', 'Tractor.PNG', 'Train.PNG',
+    'Treasure map .PNG', 'Treasure.PNG', 'Tree.PNG', 'Treehouse.PNG', 'Trojan Horse.PNG',
+    'Tsunami.PNG', 'Tunnel.PNG', 'Turtle.PNG', 'Twilight.PNG', 'Tyrannosaurus Rex .PNG',
+    'UFO.PNG', 'Umbrella.PNG', 'Unicorn.PNG', 'Universe.PNG', 'Vacuum Cleaner.PNG',
+    'Vampire.PNG', 'Vase.PNG', 'Vegetable.PNG', 'Village.PNG', 'Vinegar.PNG', 'Volcano.PNG', 'Vulture.PNG',
+    'Wall.PNG', 'Wallet.PNG', 'Wand.PNG', 'Warrior.PNG', 'Watch.PNG', 'Water Gun.PNG',
+    'Water Lilly.PNG', 'Water Pipe.PNG', 'Waterfall.PNG', 'Waterwheel.PNG', 'Wave.PNG',
+    'Wax.PNG', 'Web.PNG', 'Werewolf.PNG', 'Wheat.PNG', 'Wheel.PNG', 'Wild Animal.PNG',
+    'Wild Boar.PNG', 'Wind Turbine.PNG', 'Wind.PNG', 'Windmill.PNG', 'Window.PNG',
+    'Wine.PNG', 'Wire.PNG', 'Wolf.PNG', 'Wood.PNG', 'Wool.PNG', 'Wrapping paper.PNG',
+    'Yak.PNG', 'Yeti.PNG', 'Yoda.HEIC', 'Yogurt.PNG'
+  ];
   const normalize = value => value.toLowerCase().replace(/[^a-z0-9]/g, '');
   const symbolNames = new Map([...document.querySelectorAll('symbol')].map(symbol => [normalize(symbol.id), symbol.id]));
   const imageFiles = [
     ...files.map(file => [file, `Icons./${file}`]),
     ...newFiles.map(file => [file, `New Elements/${file}`]),
     ...addedFiles.map(([name, file]) => [`${name}.jpeg`, `1/${file}`]),
-    ...replacementFiles.map(([name, src]) => [`${name}.${src.split('.').pop()}`, src])
+    ...replacementFiles.map(([name, src]) => [`${name}.${src.split('.').pop()}`, src]),
+    ...apppFiles.map(file => [file, `Appp/${file}`])
   ];
   const images = Object.fromEntries(imageFiles.map(([file, src]) => {
     const stem = file.slice(0, file.lastIndexOf('.')).trim();
@@ -1062,7 +1087,7 @@
 
   const iconCacheName = 'alchemyplus-icons';
   // Bump when mapped artwork or image-processing rules change.
-  const iconCacheVersion = 'v1';
+  const iconCacheVersion = 'v2';
   const iconCacheStore = 'processed-icons';
 
   function openIconCache() {
@@ -1123,6 +1148,20 @@
     });
   }
 
+  function pruneIconCache(db) {
+    try {
+      const transaction = db.transaction(iconCacheStore, 'readwrite');
+      const store = transaction.objectStore(iconCacheStore);
+      const request = store.openCursor();
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        if (typeof cursor.key === 'string' && !cursor.key.startsWith(`${iconCacheVersion}:`)) cursor.delete();
+        cursor.continue();
+      };
+    } catch (error) {}
+  }
+
   function installIcon(name, data) {
     const art = `<image href="${data}" x="0" y="0" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>`;
     SYM3D[name] = art;
@@ -1138,11 +1177,16 @@
   } catch (_) {}
   const startup = catalog.filter(([name]) => unlocked.has(name));
   const later = catalog.filter(([name]) => !unlocked.has(name));
+  let prunedOnce = false;
 
   async function applyImages(allEntries, background = false) {
     if (!allEntries.length) return;
     const iconReadiness = window.alchemyIconReadiness || (window.alchemyIconReadiness = Object.create(null));
     const db = await openIconCache();
+    if (db && !prunedOnce) {
+      prunedOnce = true;
+      pruneIconCache(db);
+    }
     const cached = await readIconCache(db, allEntries);
     const pending = [];
     const entries = [];
@@ -1183,15 +1227,25 @@
   }
 
   window.alchemyIconsLoaded = false;
+  // Background pass keeps the main thread free: small batches, a short pause between them,
+  // and nothing at all while the app is in the background.
+  const waitForBreath = ms => new Promise(resolve => {
+    if (document.hidden) {
+      const onShow = () => { document.removeEventListener('visibilitychange', onShow); resolve(); };
+      document.addEventListener('visibilitychange', onShow);
+      return;
+    }
+    setTimeout(resolve, ms);
+  });
   const finishIconLoad = () => {
     window.alchemyIconsLoaded = true;
     window.dispatchEvent(new Event('alchemyplus:icons-ready'));
     setTimeout(async () => {
-      for (let i = 0; i < later.length; i += 8) {
-        await applyImages(later.slice(i, i + 8), true);
-        await new Promise(resolve => setTimeout(resolve, 32));
+      for (let i = 0; i < later.length; i += 4) {
+        await applyImages(later.slice(i, i + 4), true);
+        await waitForBreath(140);
       }
-    }, 250);
+    }, 150);
   };
   window.alchemyIconsReady = applyImages(startup).then(finishIconLoad, error => {
     console.error('Could not prepare supplied element icons:', error);

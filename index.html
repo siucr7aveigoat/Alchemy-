@@ -552,17 +552,24 @@ const ico=(n,s)=>`<svg width="${s}" height="${s}">
 const tile=(n,listLabel=false)=>{const d=document.createElement('div');d.className='el'+(ING.has(n)?'':' final');d.dataset.n=n;d.innerHTML=ico(n,58);const label=document.createElement('span');if(listLabel){const track=document.createElement('i');track.className='nameTrack';track.textContent=tn(n);label.append(track)}else label.textContent=tn(n);d.append(label);return d};
 let marqueeIO=null;
 function fitElementNameMarquees(){const list=$('list'),labels=list.querySelectorAll('.el>span'),width=list.clientWidth;if(!labels.length||!width)return;const ctx=fitElementNameMarquees.ctx||(fitElementNameMarquees.ctx=document.createElement('canvas').getContext('2d')),style=getComputedStyle(labels[0]);ctx.font=`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;if(!marqueeIO&&'IntersectionObserver' in window)marqueeIO=new IntersectionObserver(es=>{for(const e of es){const l=e.target;if(e.isIntersecting&&l._md>1)l.classList.add('marquee');else l.classList.remove('marquee')}},{root:list,rootMargin:'80px 0px'});labels.forEach(label=>{const track=label.querySelector('.nameTrack');if(!track)return;const distance=ctx.measureText(track.textContent).width-width;label._md=distance;if(distance>1){label.style.setProperty('--name-end',`${-distance}px`);label.style.setProperty('--name-duration',`${Math.max(2.8,1.8+distance/28)}s`);if(marqueeIO)marqueeIO.observe(label);else label.classList.add('marquee')}else{label.classList.remove('marquee');label.style.removeProperty('--name-end');label.style.removeProperty('--name-duration');if(marqueeIO)marqueeIO.unobserve(label)}})}
-const az=$('az'),bub=$('bub'),ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const labels=[...ABC].map(c=>{const l=document.createElement('label');l.textContent=c;az.append(l);return l});
+const az=$('az'),bub=$('bub');
+const AZ_ALPHA={en:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',es:'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ',pt:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',ru:'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ',hy:'ԱԲԳԴԵԶԷԸԹԺԻԼԽԾԿՀՁՂՃՄՅՆՇՈՉՊՋՌՍՎՏՐՑՒՓՔՕՖ'};
+let ABC=AZ_ALPHA[lang]||AZ_ALPHA.en;
+let labels=[];
 const hx=document.createElement('input');hx.type='checkbox';hx.id='hx';hx.setAttribute('switch','');hx.setAttribute('aria-hidden','true');az.append(hx);
+let groupCache=new Map();
+// Elements are grouped by the first letter of their name in the current language.
+const groupOf=n=>{const key=lang+'|'+n,cached=groupCache.get(key);if(cached!==undefined)return cached;const s=tn(n),up=([...s].find(c=>c.toUpperCase()!==c.toLowerCase())||'').toUpperCase();let g=up;if(!ABC.includes(up)){const bare=up.normalize('NFD').replace(/[\u0300-\u036f]/g,'');g=ABC.includes(bare)?bare:''}groupCache.set(key,g);return g};
+function buildAZ(){labels.forEach(l=>l.remove());labels=[...ABC].map(c=>{const l=document.createElement('label');l.textContent=c;az.insertBefore(l,hx);return l});groupCache=new Map();at_=Math.max(0,Math.min(at_,ABC.length-1));place_bub()}
+buildAZ();
 let side,owed,last=0;
 function aim(x){if(hx.offsetWidth)hx.style.transform=`translate(${x-30}px,0) scale(${60/hx.offsetWidth},${az.clientHeight/hx.offsetHeight})`}
-function paint_labels(){const v=n=>$('showfin').checked||ING.has(n);labels.forEach((l,i)=>l.className=i==at_?'sel':found.some(n=>n[0]==ABC[i]&&v(n))?'':'off')}
+function paint_labels(){const v=n=>$('showfin').checked||ING.has(n);const present=new Set(found.filter(v).map(groupOf));labels.forEach((l,i)=>l.className=i==at_?'sel':present.has(ABC[i])?'':'off')}
 let listNames=[];
-function draw(){
+function draw(force){
  if(!elementIconsReady)return;
- const list=$('list'),names=[...found].filter(n=>$('showfin').checked||ING.has(n)).sort((a,b)=>a.localeCompare(b));
- if(names.length===listNames.length&&names.every((n,i)=>n===listNames[i])){paint_labels();return}
+ const list=$('list'),names=[...found].filter(n=>$('showfin').checked||ING.has(n)).sort((a,b)=>tn(a).localeCompare(tn(b),lang||'en',{sensitivity:'base'})||a.localeCompare(b));
+ if(!force&&names.length===listNames.length&&names.every((n,i)=>n===listNames[i])){paint_labels();return}
  const existing=new Map([...list.children].map(el=>[el.dataset.n,el]));
  const additionsOnly=listNames.length>0&&names.length>listNames.length&&listNames.every(n=>names.includes(n));
  if(additionsOnly){
@@ -573,13 +580,13 @@ function draw(){
  }
  listNames=names;fitElementNameMarquees();paint_labels();
 }
-function place_bub(){bub.style.opacity='';bub.style.top=(at_+.5)*az.clientHeight/26-15+'px';bub.textContent=ABC[at_];if(!sliding)aim(az.clientWidth/2)}
-const idx=y=>{const b=az.getBoundingClientRect();return Math.max(0,Math.min(25,Math.floor((y-b.top)/b.height*26)))};
+function place_bub(){bub.style.opacity='';bub.style.top=(at_+.5)*az.clientHeight/ABC.length-15+'px';bub.textContent=ABC[at_];if(!sliding)aim(az.clientWidth/2)}
+const idx=y=>{const b=az.getBoundingClientRect();return Math.max(0,Math.min(ABC.length-1,Math.floor((y-b.top)/b.height*ABC.length)))};
 let tickQ=[],tickT=0;
 function move_indicator(i){if(i==at_)return;at_=i;place_bub();paint_labels()}
 let lstScroll=0;
 function stopListMomentum(){const l=$('list'),y=l.scrollTop;l.scrollTop=y+1;l.scrollTop=y}
-function scroll_to_letter(i){const list=$('list');stopListMomentum();const target=[...list.querySelectorAll('.el')].find(el=>el.dataset.n[0]===ABC[i]);if(!target)return;const listBox=list.getBoundingClientRect(),topBlur=document.querySelector('.fade.t').getBoundingClientRect().height+8;const max=Math.max(0,list.scrollHeight-list.clientHeight),to=Math.max(0,Math.min(max,list.scrollTop+target.getBoundingClientRect().top-listBox.top-topBlur)),from=list.scrollTop,dist=to-from;cancelAnimationFrame(lstScroll);if(Math.abs(dist)<2)return;const dur=Math.min(620,Math.max(240,Math.abs(dist)*.5)),t0=performance.now();const step=now=>{const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);list.scrollTop=from+dist*e;if(p<1)lstScroll=requestAnimationFrame(step)};lstScroll=requestAnimationFrame(step)}
+function scroll_to_letter(i){const list=$('list');stopListMomentum();const target=[...list.querySelectorAll('.el')].find(el=>groupOf(el.dataset.n)===ABC[i]);if(!target)return;const listBox=list.getBoundingClientRect(),topBlur=document.querySelector('.fade.t').getBoundingClientRect().height+8;const max=Math.max(0,list.scrollHeight-list.clientHeight),to=Math.max(0,Math.min(max,list.scrollTop+target.getBoundingClientRect().top-listBox.top-topBlur)),from=list.scrollTop,dist=to-from;cancelAnimationFrame(lstScroll);if(Math.abs(dist)<2)return;const dur=Math.min(620,Math.max(240,Math.abs(dist)*.5)),t0=performance.now();const step=now=>{const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);list.scrollTop=from+dist*e;if(p<1)lstScroll=requestAnimationFrame(step)};lstScroll=requestAnimationFrame(step)}
 $('list').addEventListener('pointerdown',()=>cancelAnimationFrame(lstScroll),{passive:true});
 let box,t0=0,vis=false,pending=0,fx=0;
 // iOS ticks only when a real finger drags across a native switch, after a 200 ms hold
@@ -791,7 +798,7 @@ function rollBtnLabel(btn,label,txt){
  rollTxt(label,txt);
 }
 function setHintText(txt){const h=$('hint');if(!h)return;h._htok=(h._htok||0)+1;const tok=h._htok;rollTxt(h,txt);setTimeout(()=>{if(h._htok!==tok)return;if(h._rfin)h._rfin();h.innerHTML=hintMarkup(txt)},680)}
-function applyLang(){{const s=document.getElementById('haptics').previousElementSibling;s.textContent={es:'Hápticos del sistema',ru:'Тактильный отклик',hy:'Համակարգի թրթռում',pt:'Vibração do sistema'}[lang]||'System Haptics'}const cur=LANGS.find(l=>l[0]==lang)||LANGS[0];rollTxt($('langname'),cur[1]);const pl=$('play');if(pl&&pl.firstChild)pl.firstChild.textContent=t('create');setHintText(t('hint'));const st=$('settings'),h2=st&&st.querySelector('h2');if(h2){if(h2._rfin)h2._rfin();h2.textContent=t('settings')}for(const id of ['nore','showfin','fin','nosave','hide']){const c=$(id);if(c&&c.previousElementSibling)rollTxt(c.previousElementSibling,t(id))}rollTxt($('reset').querySelector('span'),t('reset'));const rk=$('rask');rk.querySelector('.rt').textContent=t('sure');rk.querySelector('.rno span').textContent=t('no');rk.querySelector('.ryes span').textContent=t('yes');$('list').querySelectorAll('.el').forEach(el=>{const track=el.querySelector('.nameTrack');if(track)track.textContent=tn(el.dataset.n)});document.querySelectorAll('.placed span').forEach(s=>{const el=s.closest('.el');if(el&&el.dataset.n)rollTxt(s,tn(el.dataset.n))});lpop.querySelectorAll('.lr').forEach((b,i)=>b.classList.toggle('on',LANGS[i][0]==lang));const ck=lpop.querySelector('.lr.on b');if(ck)ck.animate([{scale:0},{scale:1.5,offset:.55},{scale:.88},{scale:1}],320);if(typeof syncAchTxt==='function')syncAchTxt();fitElementNameMarquees()}
+function applyLang(){{const s=document.getElementById('haptics').previousElementSibling;s.textContent={es:'Hápticos del sistema',ru:'Тактильный отклик',hy:'Համակարգի թրթռում',pt:'Vibração do sistema'}[lang]||'System Haptics'}const cur=LANGS.find(l=>l[0]==lang)||LANGS[0];rollTxt($('langname'),cur[1]);const pl=$('play');if(pl&&pl.firstChild)pl.firstChild.textContent=t('create');setHintText(t('hint'));const st=$('settings'),h2=st&&st.querySelector('h2');if(h2){if(h2._rfin)h2._rfin();h2.textContent=t('settings')}for(const id of ['nore','showfin','fin','nosave','hide']){const c=$(id);if(c&&c.previousElementSibling)rollTxt(c.previousElementSibling,t(id))}rollTxt($('reset').querySelector('span'),t('reset'));const rk=$('rask');rk.querySelector('.rt').textContent=t('sure');rk.querySelector('.rno span').textContent=t('no');rk.querySelector('.ryes span').textContent=t('yes');$('list').querySelectorAll('.el').forEach(el=>{const track=el.querySelector('.nameTrack');if(track)track.textContent=tn(el.dataset.n)});document.querySelectorAll('.placed span').forEach(s=>{const el=s.closest('.el');if(el&&el.dataset.n)rollTxt(s,tn(el.dataset.n))});lpop.querySelectorAll('.lr').forEach((b,i)=>b.classList.toggle('on',LANGS[i][0]==lang));const ck=lpop.querySelector('.lr.on b');if(ck)ck.animate([{scale:0},{scale:1.5,offset:.55},{scale:.88},{scale:1}],320);if(typeof syncAchTxt==='function')syncAchTxt();ABC=AZ_ALPHA[lang]||AZ_ALPHA.en;buildAZ();listNames=[];draw(true)}
 langCk.onchange=()=>{if(langCk.checked)openLang();else closeLang()};
 const fontBtn=$('font'),fontCk=fontBtn.querySelector('input'),fpop=document.createElement('div');fpop.id='fpop';fpop.className='glass';document.body.append(fpop);
 let fontMode=load('alchemyplus-font')==='bold'?'bold':'default';
