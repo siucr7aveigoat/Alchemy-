@@ -33,8 +33,15 @@ h2{margin:14px 0 6px;font-size:14px;letter-spacing:.1em;text-transform:uppercase
 <script src="icons.js"></script>
 <script>
 const CHECK=[['Shuriken','Shuriken.PNG'],['Sickness','Sickness.jpg'],['Skateboard','Skateboard.PNG'],['Ski Goggles','Ski Goggles.PNG'],['Sky','Sky.PNG'],['Sledge','Sledge.PNG'],['Sloth','Sloth.PNG'],['Snake','Snake.PNG'],['Snow globe','Snow globe.PNG'],['Snow','Snow.PNG'],['Snowball','Snowball.PNG'],['Snowboard','Snowboard.jpg'],['Snowman','Snowman.jpg'],['Snowmobile','Snowmobile.PNG'],['Soap Bubble','Soap Bubble.PNG'],['Soap','Soap.PNG'],['Soda','Soda.PNG'],['Solar Cell','Solar Cell.PNG'],['Solar System','Solar System.jpg'],['Sound','Sound.PNG'],['Space Station','Space Station.PNG'],['Spaceship','Spaceship.PNG'],['Spaghetti','Spaghetti.PNG'],['Sphinx','Sphinx.PNG'],['Spider','Spider.PNG'],['Sprinkles','Sprinkles.PNG'],['Squirrel','Squirrel.PNG'],['Star','Star.PNG'],['Starfish','Starfish.PNG'],['Statue','Statue.jpg'],['Steak','Steak.PNG'],['Steam Engine','Steam Engine.jpg'],['Steel Wool','Steel Wool.PNG'],['Stethoscope','Stethoscope.PNG'],['Storm','Storm.PNG'],['Titanic','Titanic.PNG'],['Wagon','Wagon.PNG'],['Witch','Witch.PNG'],['Wizard','Wizard.PNG'],['Woodpecker','Woodpecker.PNG'],['X-Ray','X-Ray.PNG'],['Zombie','Zombie.PNG']];
+// Seeded only while this page runs, so the game's own save is put back afterwards.
+const previousSave=localStorage.getItem('alchemyplus');
+const previousTable=localStorage.getItem('alchemyplus-table');
 try{localStorage.setItem('alchemyplus',JSON.stringify(CHECK.map(([n])=>n.replace(/ /g,''))))}catch(e){}
 try{localStorage.removeItem('alchemyplus-table')}catch(e){}
+function restoreSave(){
+  try{ if(previousSave===null)localStorage.removeItem('alchemyplus');else localStorage.setItem('alchemyplus',previousSave) }catch(e){}
+  try{ if(previousTable===null)localStorage.removeItem('alchemyplus-table');else localStorage.setItem('alchemyplus-table',previousTable) }catch(e){}
+}
 // this page has none of the hand-drawn symbols from index.html
 {
   const ns='http://www.w3.org/2000/svg';
@@ -97,7 +104,8 @@ function tick(){
   lastSig=sig;
   render();
 }
-readyPromise.then(tick,tick);
+readyPromise.then(()=>{restoreSave();tick()},()=>{restoreSave();tick()});
+addEventListener('pagehide',restoreSave);
 tick();
 setInterval(tick,600);
 </script>
