@@ -1087,20 +1087,20 @@
     });
   }
 
-  function readIconCache(db) {
-    if (!db) return Promise.resolve(new Map());
+  function readIconCache(db, entries) {
+    const cached = new Map();
+    if (!db) return Promise.resolve(cached);
     return new Promise(resolve => {
-      let request;
       try {
-        request = db.transaction(iconCacheStore, 'readonly').objectStore(iconCacheStore).getAll();
-      } catch (error) {
-        resolve(new Map());
-        return;
-      }
-      request.onsuccess = () => resolve(new Map(
-        (request.result || []).map(record => [record.key, record.data])
-      ));
-      request.onerror = () => resolve(new Map());
+        const tx = db.transaction(iconCacheStore, 'readonly');
+        tx.oncomplete = tx.onabort = () => resolve(cached);
+        const store = tx.objectStore(iconCacheStore);
+        for (const [name] of entries) {
+          const key = `${iconCacheVersion}:${name}`;
+          const request = store.get(key);
+          request.onsuccess = () => { if (request.result) cached.set(key, request.result.data); };
+        }
+      } catch (error) { resolve(cached); }
     });
   }
 
@@ -1130,11 +1130,20 @@
     if (symbol && symbol.localName === 'symbol') symbol.innerHTML = art;
   }
 
-  async function applyImages() {
+  const catalog = Object.entries(images);
+  const unlocked = new Set(['Fire','Water','Earth','Air']);
+  try {
+    for (const name of JSON.parse(localStorage.getItem('alchemyplus') || '[]')) unlocked.add(name);
+    for (const [name] of JSON.parse(localStorage.getItem('alchemyplus-table') || '[]')) unlocked.add(name);
+  } catch (_) {}
+  const startup = catalog.filter(([name]) => unlocked.has(name));
+  const later = catalog.filter(([name]) => !unlocked.has(name));
+
+  async function applyImages(allEntries, background = false) {
+    if (!allEntries.length) return;
     const iconReadiness = window.alchemyIconReadiness || (window.alchemyIconReadiness = Object.create(null));
-    const allEntries = Object.entries(images);
     const db = await openIconCache();
-    const cached = await readIconCache(db);
+    const cached = await readIconCache(db, allEntries);
     const pending = [];
     const entries = [];
     const reportReadiness = (name, success) => {
@@ -1168,17 +1177,23 @@
         }
       }
     }
-    await Promise.all([worker(), worker()]);
-    await writeIconCache(db, pending);
-    if (db) db.close();
+    if (background) await worker();
+    else await Promise.all([worker(), worker()]);
+    writeIconCache(db, pending).finally(() => { if (db) db.close(); });
   }
 
   window.alchemyIconsLoaded = false;
   const finishIconLoad = () => {
     window.alchemyIconsLoaded = true;
     window.dispatchEvent(new Event('alchemyplus:icons-ready'));
+    setTimeout(async () => {
+      for (let i = 0; i < later.length; i += 8) {
+        await applyImages(later.slice(i, i + 8), true);
+        await new Promise(resolve => setTimeout(resolve, 32));
+      }
+    }, 250);
   };
-  window.alchemyIconsReady = applyImages().then(finishIconLoad, error => {
+  window.alchemyIconsReady = applyImages(startup).then(finishIconLoad, error => {
     console.error('Could not prepare supplied element icons:', error);
     finishIconLoad();
   });
