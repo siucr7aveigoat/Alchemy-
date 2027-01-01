@@ -231,7 +231,7 @@
       #rareFind .rf-count.is-rolling .rf-next{animation:rf-count-roll-in .58s cubic-bezier(.22,.75,.25,1) both}
       #rareFind .rf-footnote{display:block;margin:0 0 10px;color:#b9cec4;font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em}
       #rareFind .rf-count{display:block;margin:10px 0 0;color:var(--mint);font:800 14px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;font-variant-numeric:tabular-nums}
-      #rareFind button{width:min(100%,310px);padding:15px 20px;border:0;border-radius:14px;background:#d8ed8a;color:#18342d;font:750 16px -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2);touch-action:manipulation}
+      #rareFind button{position:relative;width:min(100%,310px);padding:15px 20px;border:0;border-radius:14px;background:#d8ed8a;color:#18342d;font:750 16px -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2);touch-action:manipulation}
       #rareFind button:active:not(:disabled){transform:scale(.97)}
       #rareFind button:disabled{opacity:.62}
       @keyframes rf-arrive{0%{opacity:0;transform:translateY(26px) scale(.92)}68%{opacity:1;transform:translateY(-3px) scale(1.012)}100%{opacity:1;transform:translateY(0) scale(1)}}
@@ -273,7 +273,7 @@
           <div class="rf-segments" aria-label="0 of 9 hidden elements found">${'<i></i>'.repeat(9)}</div>
           <b class="rf-count" aria-label="0 of 9 hidden elements found"><span class="rf-digit-window" aria-hidden="true"><i class="rf-current">0</i></span><span> / 9</span></b>
         </div>
-        <button type="button" disabled>Continue</button>
+        <button type="button" disabled><span>Continue</span><input type="checkbox" switch class="hsw" aria-hidden="true" tabindex="-1"></button>
       </div>`;
     document.body.append(rareFind);
     bubble = rareFind.querySelector('.rf-creature');
@@ -284,10 +284,7 @@
     rareFind.append(bubble);
     button.addEventListener('click', () => {
       if (sceneBusy || activeIndex < 0) return;
-      if (typeof hapOn === 'boolean' && hapOn) {
-        if (typeof vibratePattern === 'function') vibratePattern(12);
-        if (typeof window.achHaptic === 'function') window.achHaptic('achArrow');
-      }
+      if (typeof vibratePattern === 'function') vibratePattern(12);
       if (liveDiscovery || activeIndex === scenes.length - 1) closePreview();
       else playScene(activeIndex + 1, false);
     });
@@ -309,7 +306,7 @@
     const countLabel = text.count(shownCount);
     count.setAttribute('aria-label', countLabel);
     segments.setAttribute('aria-label', countLabel);
-    button.textContent = liveDiscovery ? (activeCount === scenes.length ? text.done : text.continue)
+    button.querySelector('span').textContent = liveDiscovery ? (activeCount === scenes.length ? text.done : text.continue)
       : index === scenes.length - 1 ? text.done : text.continue;
   }
 
