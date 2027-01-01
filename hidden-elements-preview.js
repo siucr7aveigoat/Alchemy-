@@ -284,7 +284,10 @@
     rareFind.append(bubble);
     button.addEventListener('click', () => {
       if (sceneBusy || activeIndex < 0) return;
-      if (typeof hapOn === 'boolean' && hapOn && typeof window.achHaptic === 'function') window.achHaptic('achArrow');
+      if (typeof hapOn === 'boolean' && hapOn) {
+        if (typeof vibratePattern === 'function') vibratePattern(12);
+        if (typeof window.achHaptic === 'function') window.achHaptic('achArrow');
+      }
       if (liveDiscovery || activeIndex === scenes.length - 1) closePreview();
       else playScene(activeIndex + 1, false);
     });
